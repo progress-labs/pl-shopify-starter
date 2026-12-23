@@ -12,6 +12,7 @@
 {%- endcomment -%}
 
 {%- liquid
+  assign prefetch_urls = ''
   assign show_facets = false
   if section.settings.enable_filtering and collection.filters.size > 0
     assign show_facets = true
@@ -66,6 +67,10 @@
           {%- liquid
             assign card_sizes = '(min-width: 1024px) 25vw, (min-width: 768px) 33vw, 50vw'
             for product in collection.products
+              if forloop.index <= 4
+                assign product_url_json = product.url | json
+                assign prefetch_urls = prefetch_urls | append: ',' | append: product_url_json
+              endif
               assign lazy_load = false
               assign fetch_priority = null
               if forloop.index > 2
@@ -83,6 +88,18 @@
   </div>
   <p class="sr-only" role="status" data-facets-status></p>
 </facet-filters>
+
+{%- comment -%}
+  Fetch the first products' pages straight away, where the rules in
+  layout/theme.liquid wait for the shopper to hover or press a link.
+  Prefetch, not prerender, so none of their scripts run early (analytics
+  included). Four is the limit because the store renders each page.
+{%- endcomment -%}
+{%- if prefetch_urls != blank and request.design_mode == false -%}
+  <script type="speculationrules">
+    { "prefetch": [{ "urls": [{{ prefetch_urls | remove_first: ',' }}] }] }
+  </script>
+{%- endif -%}
 
 {% schema %}
 {

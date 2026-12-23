@@ -289,11 +289,15 @@ Speed is part of every section, not a later pass.
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
-**JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`.
+**JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`. Preload only what shoppers use first, because each preload competes with the main picture: the cart drawer isn't preloaded.
+
+**Next pages.** `layout/theme.liquid` prerenders product pages and prefetches collection pages when a shopper hovers or presses a link, and `sections/main-collection.liquid` prefetches its first four products as soon as it loads. The store renders every page fetched this way, so don't add more automatic prefetches without measuring. Never speculate on cart, checkout or account URLs.
 
 **Size budget.** CI fails when a built file grows past its gzipped limit in `bundle-budget.json`: 16 KB for `theme.css`, 5 KB for `theme.js`, and 2 KB for each island and shared chunk. Run `node scripts/check-bundle-size.mjs` after `npm run build` to see every file's size. If an island needs more, split it or load the heavy part on interaction; raise a limit only with the reason in the PR.
 
-**Fonts.** `layout/theme.liquid` preloads the body font and, only when it differs, the heading font. Don't add more font preloads: each one competes with the LCP image.
+The same check follows static imports in the build. `pages` caps the total JavaScript each kind of page downloads at 25 KB: add a new island to the pages that use it. `isolated` lists heavy modules (DialKit, Sentry) that must only load on demand, and CI fails if anything else imports them statically. Load a module either statically or with `import()`, not both: mixing them makes the bundler add a helper that it may store in an unrelated chunk.
+
+**Fonts.** `layout/theme.liquid` preloads the body font and, only when it differs, the heading font. Don't add more font preloads: each one competes with the LCP image. Fonts come from the store's own domain (`/cdn/fonts`), so they need no preconnect.
 
 ## Apps
 
@@ -347,7 +351,7 @@ Say in the PR what you ran and what you saw, and say so if you couldn't run a st
 
 1. `npm run check`: typecheck, tests with coverage thresholds, lint, format check and Theme Check at `--fail-level error`, the same steps CI runs. Explain any Theme Check warning you leave. Without the Shopify CLI, Theme Check is skipped with a notice: run the Shopify Dev MCP's `validate_theme` on the files you changed instead, and say so in the PR.
 2. Claude Code runs part of this for you (see `.claude/settings.json`): it formats each file it edits and runs the type check and lint before it finishes a turn that changed TypeScript. That doesn't replace step 1.
-3. `npm run build` to check it builds and stays within each file's size budget (`node scripts/check-bundle-size.mjs`, which CI also runs). Don't commit the output: it's gitignored and CI builds it on merge (see [Built assets](#built-assets)).
+3. `npm run build` to check it builds and stays within the file and page size budgets (`node scripts/check-bundle-size.mjs`, which CI also runs). Don't commit the output: it's gitignored and CI builds it on merge (see [Built assets](#built-assets)).
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.

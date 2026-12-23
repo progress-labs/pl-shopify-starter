@@ -33,8 +33,10 @@ initDisclosureWidgets(summaries)
 // registers above content_for_header, so the theme configures the actions
 // before any app does.
 window.__configureStandardActions = configureStandardActions
-// The standard events bridge is its own chunk (shared with variant-selects),
-// which keeps the entry script within its size budget. It resolves well
+// The standard events bridge is its own chunk, which keeps the entry script
+// within its size budget. Every caller loads it with import(): importing it
+// statically as well makes the bundler add a helper that it may store in an
+// unrelated chunk, which then downloads on every page. It resolves well
 // before a shopper can touch the cart. dispatchPageView also loads Shopify's
 // events library (after DOMContentLoaded), which defines <view-event> for
 // the product, collection and cart views.
