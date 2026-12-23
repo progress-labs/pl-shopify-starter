@@ -68,6 +68,10 @@ export function loadStandardEvents(): Promise<StandardEventsLibrary | null> {
             lib.createViewEventElement()
           )
         }
+        // Tracking counts the events above, so it starts with them.
+        if (window.__theme?.tracking?.enabled) {
+          void import('@/lib/tracking').then((m) => m.initTracking())
+        }
         return lib
       },
       // A blocked or offline CDN request; the theme runs without the events.

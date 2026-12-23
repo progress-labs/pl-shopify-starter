@@ -225,6 +225,10 @@ Apps and agents don't listen for our `cart:*` events. They use Shopify's [standa
 - `shopify theme dev` validates every payload and logs problems with a `[Shopify Standard Events]` prefix; `--standard-events-inspector` shows events as they fire.
 - The events fire whether or not the shopper consented to tracking. They're for reacting on the page, never for analytics: that's web pixels.
 
+### Tracking events
+
+`frontend/lib/tracking.ts` publishes the few things Shopify's web pixels don't already track, as `pl:*` custom events, and `pixels/router.js` sends them to vendors. It's off in every store until Theme settings > Event tracking is turned on, and waits for consent. Never republish something Shopify or a vendor's own app already sends: it would count twice. Setup and the steps for adding an event are in [event-tracking.md](event-tracking.md).
+
 ## Styling
 
 - Tailwind CSS 4 utilities, written directly in Liquid. v4 is configured in CSS: the tokens are in the `@theme` block of `frontend/styles/theme.css`, and there is no `tailwind.config.js`.

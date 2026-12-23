@@ -148,6 +148,18 @@
     ]
   },
   {
+    "name": "Event tracking",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "tracking_enabled",
+        "default": false,
+        "label": "Send extra store events to pixels",
+        "info": "Off by default. Shares actions Shopify doesn't track itself, such as opening the cart drawer, with the pixels under Settings > Customer events in the Shopify admin. Shoppers are only tracked after they allow analytics."
+      }
+    ]
+  },
+  {
     "name": "Developer tools",
     "settings": [
       {
