@@ -65,13 +65,13 @@
               </a>
             </p>
           {%- else -%}
-            <p class="max-w-prose text-copy opacity-50" data-facets-count>
+            <p class="max-w-prose text-copy opacity-70" data-facets-count>
               {{ 'general.search.no_results_html' | t: terms: search.terms | replace: '*', '' }}
             </p>
           {%- endif -%}
         {%- else -%}
           {% paginate search.results by 24 %}
-            <p class="text-fine opacity-60" data-facets-count>
+            <p class="text-fine opacity-70" data-facets-count>
               {{- 'general.facets.product_count' | t: count: search.results_count -}}
             </p>
             <div class="grid grid-flow-row grid-cols-2 gap-2 gap-y-6 sm:grid-cols-3 md:gap-4 lg:gap-6{% unless show_facets %} lg:grid-cols-4{% endunless %}">

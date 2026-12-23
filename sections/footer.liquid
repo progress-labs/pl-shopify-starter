@@ -8,7 +8,7 @@
 >
   {%- content_for 'blocks' -%}
   {%- content_for 'block', type: '_footer-country-selector', id: 'footer-country-selector' -%}
-  <div class="self-end pt-14 opacity-50 md:col-span-2 md:pt-8 lg:col-span-full">
+  <div class="self-end pt-14 opacity-70 md:col-span-2 md:pt-8 lg:col-span-full">
     &copy; {{ 'now' | date: '%Y' }}, {{ shop.name | link_to: routes.root_url }}
     {{ powered_by_link }}
   </div>
