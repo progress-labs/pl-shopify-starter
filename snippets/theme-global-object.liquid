@@ -5,7 +5,8 @@
 
   Add new JS-accessible globals here — not as inline <script> blocks in
   layouts or sections. Typed in frontend/types/globals.d.ts; keep the two in
-  sync.
+  sync. The one exception is recharge-widget-off.liquid, which depends on what
+  the page shows.
 {% enddoc %}
 {%- liquid
   assign dialkit_enabled = false

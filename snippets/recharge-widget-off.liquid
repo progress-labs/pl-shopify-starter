@@ -1,0 +1,18 @@
+{%- doc -%}
+  Stops Recharge from adding its own subscription widget to this page. Render
+  it in every section or block that shows its own subscription options.
+
+  Recharge's script adds the widget inside the first product form on a product
+  page. Next to our own options that shows the choice twice, and the two
+  disagree: the price follows the widget, and depending on the markup its
+  frequency select can turn a one-time purchase into a subscription. The script
+  reads this global on page load. It has to be set in the page itself: an
+  island may hydrate too late.
+
+  Everywhere else the widget still appears and works with product-form, in the
+  theme's style (".rc-container" in frontend/styles/components.css).
+{%- enddoc -%}
+
+<script>
+  window.DISABLE_RECHARGE = true
+</script>
