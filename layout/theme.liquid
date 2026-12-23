@@ -90,7 +90,7 @@
       # without these hints every island chunk waits for its hydration
       # directive before the browser even starts downloading it. Preload only
       # what shoppers use first: each preload competes with the main picture.
-      # The cart drawer is left out because it hydrates on idle anyway.
+      # The cart drawer is left out because it loads on first use.
       if request.page_type == 'product'
         render 'island-preload', island: 'product-form'
         render 'island-preload', island: 'variant-radios'

@@ -9,6 +9,7 @@ import {
   cartSectionTargets,
   configureStandardActions,
   openCart,
+  refreshCartOnReturn,
   refreshCartSections
 } from '@/lib/standard-actions'
 
@@ -99,6 +100,33 @@ describe('refreshCartSections', () => {
       Promise.resolve({ ok: false, status: 500 })
     ) as unknown as typeof fetch
     await expect(refreshCartSections()).rejects.toThrow('HTTP 500')
+  })
+})
+
+describe('refreshCartOnReturn', () => {
+  it('refreshes only when the page comes back from memory', async () => {
+    document.body.innerHTML = `${DRAWER_PAGE}<button name="checkout" disabled></button>`
+    document.querySelector('cart-drawer')!.classList.add('is-empty')
+    sectionsResponse({
+      'cart-drawer':
+        '<cart-drawer><dialog id="CartDrawer">new drawer</dialog></cart-drawer>',
+      'cart-icon-bubble': '<div class="shopify-section">2</div>'
+    })
+    refreshCartOnReturn()
+
+    const show = (persisted: boolean) =>
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }))
+    show(false)
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+
+    show(true)
+    await vi.waitFor(() =>
+      expect(document.getElementById('cart-icon-bubble')!.innerHTML).toBe('2')
+    )
+    expect(document.querySelector('cart-drawer')!.classList).not.toContain(
+      'is-empty'
+    )
+    expect(document.querySelector('button')!.disabled).toBe(false)
   })
 })
 

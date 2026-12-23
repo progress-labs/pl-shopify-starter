@@ -13,6 +13,9 @@
  * pauses the video. Without `data-autoplay` nothing downloads until the
  * visitor presses play, and the picture returns when the video ends.
  *
+ * A muted video pauses once it has scrolled away and picks up again when it
+ * comes back, unless the visitor paused it. One playing with sound carries on.
+ *
  * Reflects state to `data-state`, `data-muted`, `data-started` (the video has
  * a frame to show) and `data-loading` (play was pressed, no frame yet) for
  * styling, and swaps each button's aria-label to say what it will do.
@@ -22,6 +25,10 @@
  * Events dispatched: (none)
  */
 import { must } from '@/lib/dom'
+
+/** Matches the margin revive uses for `client:visible`, so a video that has
+ *  just hydrated isn't paused before it's seen. */
+const NEARBY = '200px 0px'
 
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
@@ -112,10 +119,29 @@ export class VideoPlayer extends window.HTMLElement {
       { signal }
     )
 
+    let pausedOffscreen = false
+    const observer = new window.IntersectionObserver(
+      (entries) => {
+        if (!entries[entries.length - 1].isIntersecting) {
+          if (video.paused || !video.muted) return
+          pausedOffscreen = true
+          video.pause()
+        } else if (pausedOffscreen) {
+          pausedOffscreen = false
+          if (!reducedMotion.matches) play()
+        }
+      },
+      { rootMargin: NEARBY }
+    )
+    observer.observe(this)
+
     sync()
     if ('autoplay' in this.dataset && !reducedMotion.matches) play()
 
-    this.#cleanup = () => controller.abort()
+    this.#cleanup = () => {
+      controller.abort()
+      observer.disconnect()
+    }
   }
 
   disconnectedCallback() {

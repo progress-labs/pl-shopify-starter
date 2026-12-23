@@ -6,6 +6,8 @@ let playSpy: ReturnType<typeof vi.fn>
 let pauseSpy: ReturnType<typeof vi.fn>
 const mediaListeners: Array<(e: { matches: boolean }) => void> = []
 
+let scrollTo: (visible: boolean) => void
+
 function mount({ autoplay = true, mute = true, start = false } = {}) {
   document.body.innerHTML = `
     <video-player data-state="paused" data-started="false" data-muted="true" ${autoplay ? 'data-autoplay' : ''}>
@@ -34,6 +36,18 @@ describe('video-player', () => {
       addEventListener: (_: string, cb: (e: { matches: boolean }) => void) =>
         mediaListeners.push(cb)
     }))
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        constructor(
+          callback: (entries: { isIntersecting: boolean }[]) => void
+        ) {
+          scrollTo = (isIntersecting) => callback([{ isIntersecting }])
+        }
+        observe() {}
+        disconnect() {}
+      }
+    )
     let paused = true
     vi.spyOn(HTMLMediaElement.prototype, 'paused', 'get').mockImplementation(
       () => paused
@@ -64,6 +78,29 @@ describe('video-player', () => {
     expect(playSpy).toHaveBeenCalledTimes(1)
     expect(player.dataset.state).toBe('playing')
     expect(play.getAttribute('aria-label')).toBe('Pause video')
+  })
+
+  it('pauses while scrolled away and resumes on return', () => {
+    const { player } = mount()
+    scrollTo(false)
+    expect(player.dataset.state).toBe('paused')
+    scrollTo(true)
+    expect(player.dataset.state).toBe('playing')
+  })
+
+  it('stays paused on return when the visitor paused it', () => {
+    const { player, play } = mount()
+    play.click()
+    scrollTo(false)
+    scrollTo(true)
+    expect(player.dataset.state).toBe('paused')
+  })
+
+  it('keeps a video with sound playing when scrolled away', () => {
+    const { player, video } = mount()
+    video.muted = false
+    scrollTo(false)
+    expect(player.dataset.state).toBe('playing')
   })
 
   it('stays paused when the visitor prefers reduced motion', () => {

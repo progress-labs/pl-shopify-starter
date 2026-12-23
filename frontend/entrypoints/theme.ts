@@ -8,11 +8,12 @@
  *    lazily loads all Web Component islands in `frontend/islands/`.
  * 4. Opens the cart drawer from the header icon and loads its islands on
  *    first use.
- * 5. Enhances native `<details>` disclosure widgets with ARIA attributes
+ * 5. Refreshes the cart when the browser restores the page from memory.
+ * 6. Enhances native `<details>` disclosure widgets with ARIA attributes
  *    and keyboard support via `initDisclosureWidgets`.
- * 6. Loads the DialKit tuning panel when it is enabled in Theme settings >
+ * 7. Loads the DialKit tuning panel when it is enabled in Theme settings >
  *    Developer tools (a no-op otherwise).
- * 7. Hooks up Shopify's standard storefront events and actions, so apps can
+ * 8. Hooks up Shopify's standard storefront events and actions, so apps can
  *    follow and drive the cart without reloading the page.
  */
 import 'vite/modulepreload-polyfill'
@@ -23,7 +24,10 @@ import { islands, revive } from '@/lib/revive.js'
 import { initDisclosureWidgets } from '@/lib/a11y'
 import { initCartDrawer } from '@/lib/cart-drawer-loader'
 import { loadDialKit } from '@/lib/dialkit'
-import { configureStandardActions } from '@/lib/standard-actions'
+import {
+  configureStandardActions,
+  refreshCartOnReturn
+} from '@/lib/standard-actions'
 
 const summaries = document.querySelectorAll<HTMLElement>(
   '[id^="Details-"] summary'
@@ -31,6 +35,7 @@ const summaries = document.querySelectorAll<HTMLElement>(
 
 revive(islands)
 initCartDrawer()
+refreshCartOnReturn()
 initDisclosureWidgets(summaries)
 
 // layout/theme.liquid calls this on DOMContentLoaded, from a listener it

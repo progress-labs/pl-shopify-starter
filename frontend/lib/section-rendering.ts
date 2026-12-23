@@ -35,10 +35,13 @@ export function sectionUrl(url: string, sectionId: string): string {
   return `${target.pathname}${target.search}`
 }
 
+/** How many responses a {@link SectionCache} keeps. */
+const MAX_CACHED = 20
+
 /**
- * Fetch a section's HTML and parse it. Responses are cached per URL for the
- * life of the page, so going back to a filter combination, or retyping a
- * search, is instant and costs no request.
+ * Fetch a section's HTML and parse it. The {@link MAX_CACHED} most recently
+ * used responses are kept, so going back to a filter combination, or retyping
+ * a search, is instant and costs no request.
  */
 export class SectionCache {
   #cache = new Map<string, string>()
@@ -51,7 +54,12 @@ export class SectionCache {
         throw new Error(`Section request failed: ${response.status} ${url}`)
       }
       html = await response.text()
-      this.#cache.set(url, html)
+    }
+    // A Map keeps insertion order, so re-adding makes this the newest entry.
+    this.#cache.delete(url)
+    this.#cache.set(url, html)
+    if (this.#cache.size > MAX_CACHED) {
+      this.#cache.delete(this.#cache.keys().next().value!)
     }
     return new DOMParser().parseFromString(html, 'text/html')
   }

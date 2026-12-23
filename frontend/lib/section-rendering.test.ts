@@ -62,6 +62,22 @@ describe('SectionCache', () => {
     expect(fetch).toHaveBeenCalledTimes(1)
   })
 
+  it('keeps the 20 most recently used responses', async () => {
+    const fetch = vi.fn(() => Promise.resolve(new Response('<p>hi</p>')))
+    vi.stubGlobal('fetch', fetch)
+    const cache = new SectionCache()
+
+    for (let i = 0; i < 20; i++) await cache.fetch(`/${i}`)
+    await cache.fetch('/0') // Used again, so /1 is now the oldest.
+    await cache.fetch('/20')
+    expect(fetch).toHaveBeenCalledTimes(21)
+
+    await cache.fetch('/0')
+    expect(fetch).toHaveBeenCalledTimes(21)
+    await cache.fetch('/1')
+    expect(fetch).toHaveBeenCalledTimes(22)
+  })
+
   it('throws on an error status and does not cache it', async () => {
     const fetch = vi.fn(() =>
       Promise.resolve(new Response('nope', { status: 500 }))

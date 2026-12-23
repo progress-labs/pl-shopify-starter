@@ -102,6 +102,10 @@ Shared logic between drawer cart and full cart page. Located at `frontend/island
 7. DOM is updated, focus is managed, loading state removed
 8. Dispatches `cart:updated` event (and `cart:removed` if item was removed)
 
+### Coming Back to a Page
+
+The browser can restore a page from memory when the shopper presses Back, with the cart as it was when they left. `refreshCartOnReturn()` in `lib/standard-actions.ts` listens for that (`pageshow` with `persisted`) and re-renders the cart sections with one Section Rendering request. A normal page load sends no extra request.
+
 ## Theme Settings
 
 Cart behavior is controlled via theme settings in `config/settings_schema.json`:
