@@ -278,3 +278,153 @@ html:has(.sticky-header) {
     translate: 0 2rem;
   }
 }
+
+/* Recharge's own subscription widget, for product pages where the theme shows
+   no subscription options (snippets/recharge-widget-off.liquid turns it off on
+   the others). To match a brand, change the --option-* values. Recharge's
+   styles load later and outside any layer, hence the !important. The layout is
+   chosen in Recharge: radio (default), radio group, button group or checkbox. */
+.rc-container {
+  --option-background: transparent;
+  --option-border: color-mix(in srgb, var(--color-primary) 20%, transparent);
+  --option-active-background: transparent;
+  --option-active-border: var(--color-primary);
+  --option-radius: var(--radius-sm);
+  --option-accent: var(--color-primary);
+
+  --rc-color: currentColor;
+  --rc-active-color: var(--color-primary);
+  --rc-icon-color: currentColor;
+  margin-bottom: 24px !important;
+
+  .rc-option,
+  .rc-template__checkbox {
+    border: 1px solid var(--option-border) !important;
+    border-radius: var(--option-radius) !important;
+    padding: 12px 16px !important;
+    background: var(--option-background) !important;
+    color: inherit !important;
+    white-space: normal !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s;
+  }
+  .rc-option--active,
+  .rc-template__checkbox:has(:checked) {
+    border-color: var(--option-active-border) !important;
+    background: var(--option-active-background) !important;
+  }
+  .rc-option + .rc-option {
+    margin-top: 8px;
+  }
+
+  .rc_widget__option__selector,
+  .rc-checkbox {
+    display: flex;
+    align-items: center;
+  }
+  .rc-radio__input,
+  .rc-checkbox__input {
+    appearance: auto;
+    flex: none;
+    width: 13px !important;
+    height: 13px;
+    accent-color: var(--option-accent);
+    cursor: pointer;
+  }
+  .rc-radio__label,
+  .rc-checkbox__label {
+    display: flex !important;
+    flex: 1;
+    flex-wrap: wrap;
+    column-gap: 4px;
+    margin-left: 12px !important;
+    font-weight: 600 !important;
+    line-height: inherit !important;
+    cursor: pointer;
+  }
+  .rc-option__text,
+  .rc-option__discount {
+    padding-right: 0 !important;
+  }
+  .rc-option__price {
+    order: 4 !important;
+    margin: 0 0 0 auto !important;
+    font-weight: 600 !important;
+  }
+
+  .rc-selling-plans {
+    padding: 8px 0 0 25px !important;
+    font-weight: 400 !important;
+  }
+  .rc-selling-plans__label {
+    margin-right: 6px;
+    font-weight: 600;
+  }
+  .rc-selling-plans__dropdown {
+    border: 1px solid var(--option-border);
+    border-radius: var(--option-radius);
+    padding: 4px 40px 4px 12px;
+    background-color: transparent;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  /* Radio group: separate cards instead of one box */
+  .rc-radio-group__options {
+    border: 0 !important;
+    border-radius: 0 !important;
+  }
+  .rc-template__radio-group .rc-radio__input {
+    align-self: center;
+  }
+
+  /* Button group: two cards side by side, with the price under the name */
+  .rc-template__button-group {
+    .rc-option + .rc-option {
+      margin-top: 0;
+    }
+    .rc-radio:first-child {
+      margin-right: 8px;
+    }
+    .rc-radio__input {
+      appearance: none;
+      width: 1px !important;
+      height: 1px;
+    }
+    .rc-radio__label {
+      justify-content: center;
+      margin-left: 0 !important;
+    }
+    .rc-option__price {
+      width: 100%;
+      margin: 4px 0 0 !important;
+      font-size: inherit !important;
+    }
+    .rc-selling-plans {
+      padding-left: 0 !important;
+    }
+  }
+
+  .rc_popup {
+    padding: 12px 0 0;
+  }
+  .rc_popup_label_wrapper {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+  }
+  .rc_popup__label {
+    text-decoration: underline;
+  }
+  .rc_popup__block {
+    --backgroundColor: var(--color-primary) !important;
+    border-radius: var(--option-radius);
+    background-color: var(--color-primary) !important;
+    color: var(--color-on-primary) !important;
+  }
+  .rc_popup__learn_more {
+    color: inherit !important;
+    text-decoration: underline;
+  }
+}

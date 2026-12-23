@@ -4,6 +4,7 @@
 -%}
 
 {%- if product.selling_plan_groups.size > 0 -%}
+  {%- render 'recharge-widget-off' -%}
   <selling-plan-picker
     id="selling-plan-picker-{{ section.id }}"
     client:idle

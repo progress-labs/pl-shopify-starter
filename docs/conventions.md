@@ -301,6 +301,9 @@ Third-party apps are where real stores get slow, so the theme accepts apps in on
 
 - Install apps that ship [theme app extensions](https://shopify.dev/docs/apps/build/online-store/theme-app-extensions). Merchants place their blocks in the editor and remove them cleanly on uninstall.
 - Never paste an app's `<script>` tag or snippet into `layout/theme.liquid`, a section or a snippet, and never `{% render %}` a snippet that an app wrote into the theme. If an app can only be added that way, raise it before installing it.
+- Recharge often comes with a script that adds its own subscription widget to the first product form on a product page. The theme handles both cases:
+  - **The theme shows its own subscription options:** render `snippets/recharge-widget-off.liquid` in that section or block, as `blocks/selling-plan-picker.liquid` does. The widget then never loads. The switch comes from Recharge's script and isn't in their public docs, so recheck it if they replace the script.
+  - **The theme doesn't:** the widget appears and `product-form` sends the plan it picks. It takes the theme's colors; adjust the `--option-*` values on `.rc-container` in `components.css` for each brand.
 - App blocks can go in `sections/section.liquid` (the generic "Section"), `main-page`, `main-product` (beside the buy button in the Details block, or full width below the product), `main-cart`, `main-article`, `footer`, `email-signup-banner`, `collection-list` and `featured-collection`. Add `@app` to a new section when apps could reasonably live there.
 - Before you add an app to a client store, compare a Lighthouse run of the product page with the app's embed on and off, and record the difference in the store's notes.
 
