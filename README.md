@@ -124,60 +124,7 @@ whenDialKit(({ createDialKit }) => {
 })
 ```
 
-## 🗺️ Audit Roadmap
-
-A full theme audit (2026-08) was implemented across PRs #17–#21. Completed work is collapsed below; open tasks follow. Finding-level detail lives in the PR bodies and commit messages.
-
-<details>
-<summary><strong>✅ Completed (merged to main)</strong></summary>
-
-### Liquid & SEO (#17/#18)
-
-- [x] Pagination on collection, search, blog, and list-collections pages
-- [x] Variant JSON trimmed to the fields the JS reads; AggregateOffer JSON-LD
-- [x] Cart line-item/summary snippets deduped via `render ... for` (~300 lines)
-- [x] Responsive image `sizes`/`fetchpriority` threaded through all call sites; og:image and poster caps; media-gallery `widths` fix
-- [x] Preconnects to `cdn.shopify.com` / `fonts.shopifycdn.com`
-- [x] JSON-LD URL fixes, header logo setting, blank `sameAs` dropped
-- [x] `enabled_on` + missing schemas across sections; template JSON cleanup
-- [x] Star icon sprites; shared spinner; malformed SVGs closed
-- [x] `routes.cart_url` global (add-to-cart 404 without drawer); `theme-global-object` restored as the single home for JS globals
-- [x] PDP price updates on variant switch (`[data-product-price]` hook + `use_variant` block setting)
-
-### Frontend correctness (#19)
-
-- [x] Sentry as its own deferred chunk, initialized on every page (`product-recommendations` island: 219 KB → 679 B); buffered `captureException` facade; hidden sourcemaps
-- [x] Hydration engine: discovery decoupled from directives; `client:idle` timeout; `client:visible` rootMargin; chunk-load retry + reporting
-- [x] Cart: per-operation `AbortController` dedup; localized non-JSON error handling; per-variant element ids (no drawer/page cross-binding); non-throwing error path; failed add re-enables button
-- [x] `variant-selects`: fetch abort + per-variant cache
-- [x] Island lifecycle: `disconnectedCallback` cleanup for all leaking islands; passive scroll listener
-
-### Tooling & guardrails (#20)
-
-- [x] CSS token fix (`.strike`, `--shadow-border`, gift-card theming)
-- [x] Deploy hardened: `-e development --nodelete`; dev via `concurrently --kill-others`
-- [x] CI `verify` job (npm ci, typecheck, vitest, lint, format-check, build) + stale-asset manifest guard
-- [x] Theme Check blocking at `--fail-level error`
-- [x] `eslint-config-prettier` wired; `chunkSizeWarningLimit`
-
-### Modern platform (#21)
-
-- [x] Speculation Rules: prerender PDPs / prefetch collections on link intent
-- [x] View Transitions on cart re-renders (reduced-motion aware)
-- [x] `content-visibility: auto` on below-fold sections
-- [x] `prefers-reduced-motion` respected globally
-- [x] Island `modulepreload` (build-generated snippet, inert in dev) + hover/focus intent prefetch
-- [x] Built assets gitignored; CI builds `main` on merge to the `production-build` branch Shopify tracks, and syncs theme editor edits back as a PR ([conventions](docs/conventions.md#built-assets))
-
-### Tests for the riskiest code
-
-- [x] `revive.ts` (directives, nested discovery, MutationObserver, intent prefetch, chunk-load retry/report), `cart-items.ts` + drawer variant, `a11y.ts`
-- [x] Dead-island guard: every island module must `define()` a tag matching its file name
-- [x] Coverage thresholds in CI (`npm run test:coverage`): near-full on the three files above, ratchet floor for the rest
-
-</details>
-
-### Open tasks
+## 🗺️ Open tasks
 
 **Waiting on a decision/credentials**
 
@@ -185,18 +132,10 @@ A full theme audit (2026-08) was implemented across PRs #17–#21. Completed wor
 - [ ] Sentry sourcemap upload — wire `@sentry/vite-plugin` with org/project/auth token
 - [ ] Preview & decide: cross-document View Transitions (`@view-transition { navigation: auto }`)
 
-**Own project**
-
-- [x] Native `<dialog>` migration for cart drawer / header drawer / password modal — focus-trap code and `details-modal` removed; Invoker Commands triggers, `@starting-style` animations, `lib/dialog.ts` for backdrop dismiss + fallback. Still wants a manual screen-reader pass on Safari/Firefox
-
 **Backlog**
 
+- [ ] Manual screen-reader pass on Safari/Firefox for the cart drawer, header drawer and password dialogs
 - [ ] Leak-regression tests (island `disconnectedCallback` cleanup); raise the global coverage floor as islands get tests
-- [x] Icon migration: `snippets/icon-*.liquid` → `assets/icon-*.svg`, rendered by `snippets/icon.liquid` (class, `aria-hidden` or label) via `inline_asset_content` (unclosed `<path>` tags fixed so each file is valid standalone SVG)
-- [x] Consolidate `hero-banner` into `image-banner` (now a "Hero banner" preset with a frosted-card content style and an H1 option; no templates referenced it)
-- [x] Replace `klaviyo-subscribe` with a plain `fetch` to Klaviyo's Client API (needs the new "Klaviyo public API key" theme setting); newsletter-form error path; delete root demo HTML files
-- [x] `theme_version` set to 1.0.0 and tied to `package.json` `version` by a test: bump both on each release
-- [x] Bundle-size budget in CI (`bundle-budget.json`, gzipped) as a credential-free stand-in until Lighthouse CI runs
 - [ ] Small fry: fill placeholder URLs in `settings_schema.json`; `initDisclosureWidgets` modernization
 
 **Accepted trade-offs (documented, not planned)**
