@@ -283,7 +283,9 @@ A reusable block (a card, a media-with-text row) lays itself out by the width of
 
 Speed is part of every section, not a later pass.
 
-**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image. Cap video posters at `image_url: width: 1920`. Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`: the island starts playback once it hydrates, so the file doesn't load early, and it always has a pause button and stays paused under `prefers-reduced-motion` (WCAG 2.2.2).
+**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
+
+**Video.** Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`. It shows a picture first, sized and lazy loaded like any other image, so pass it `index` and `sizes`. The video file downloads only when it plays. Offer the `video_playback` setting (copy it from `sections/content-spotlight.liquid`): "Play automatically" starts near the viewport, muted, with a pause button, and stays paused under `prefers-reduced-motion` (WCAG 2.2.2); "Play on click" waits for the visitor and suits longer clips or ones with sound.
 
 **Page transitions.** Navigation between pages cross-fades with cross-document view transitions (`frontend/styles/view-transitions.css`), and a product's image morphs from its card into the product page. Put `data-vt-product="{{ product.handle }}"` on the image wrapper of any new place that shows a product card. `snippets/view-transitions.liquid` cancels a transition on the first click or key press, and skips it for cart, checkout and account pages and under reduced motion.
 

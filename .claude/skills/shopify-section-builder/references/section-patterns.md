@@ -99,8 +99,10 @@ Use a `video` setting for Shopify-hosted video, rendered with `snippets/video-pl
 {%- if section.settings.video != blank -%}
   {%- render 'video-player',
     video: section.settings.video,
+    playback: section.settings.video_playback,
     poster: section.settings.image,
-    poster_width: 1920,
+    index: section.index0,
+    sizes: '100vw',
     class: 'relative block',
     video_class: 'block size-full object-cover',
     controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3'
@@ -111,6 +113,7 @@ Use a `video` setting for Shopify-hosted video, rendered with `snippets/video-pl
 ```
 
 - Don't hand-write `<video autoplay>`. The snippet leaves `autoplay` off and the island starts playback when it hydrates, so the file doesn't download before the section is near the viewport, and stays paused for visitors who prefer reduced motion.
+- Add the `video_playback` select (copy it from `sections/content-spotlight.liquid`). With `'click'`, nothing from the video downloads until the visitor presses play. Pass `start_button: false` where text sits on top of the picture.
 - The pause button always renders (WCAG 2.2.2). Pass `mute: false` for a pause button on its own.
 - Button labels come from `accessibility.video.*` locale keys, and the island swaps them to say what the button will do.
 - For YouTube or Vimeo, a `video_url` setting gives `.type` and `.id`; use `| external_video_url` and `| external_video_tag`.

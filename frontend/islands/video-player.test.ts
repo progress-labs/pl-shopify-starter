@@ -6,10 +6,11 @@ let playSpy: ReturnType<typeof vi.fn>
 let pauseSpy: ReturnType<typeof vi.fn>
 const mediaListeners: Array<(e: { matches: boolean }) => void> = []
 
-function mount({ autoplay = true, mute = true } = {}) {
+function mount({ autoplay = true, mute = true, start = false } = {}) {
   document.body.innerHTML = `
-    <video-player data-state="paused" data-muted="true" ${autoplay ? 'data-autoplay' : ''}>
+    <video-player data-state="paused" data-started="false" data-muted="true" ${autoplay ? 'data-autoplay' : ''}>
       <video muted loop playsinline></video>
+      ${start ? '<button data-start aria-label="Play video"></button>' : ''}
       <button data-play aria-label="Play video" data-label-play="Play video" data-label-pause="Pause video"></button>
       ${mute ? '<button data-mute aria-label="Unmute video" data-label-mute="Mute video" data-label-unmute="Unmute video"></button>' : ''}
     </video-player>`
@@ -19,7 +20,8 @@ function mount({ autoplay = true, mute = true } = {}) {
   const muteBtn = player.querySelector<HTMLButtonElement>('[data-mute]')
   // jsdom doesn't reflect the muted attribute to the property.
   video.muted = true
-  return { player, video, play, muteBtn }
+  const startBtn = player.querySelector<HTMLButtonElement>('[data-start]')
+  return { player, video, play, muteBtn, startBtn }
 }
 
 describe('video-player', () => {
@@ -123,5 +125,60 @@ describe('video-player', () => {
     player.remove()
     play.click()
     expect(pauseSpy).not.toHaveBeenCalled()
+  })
+
+  it('shows the picture until the video has a frame', () => {
+    const { player, video } = mount()
+    expect(player.dataset.started).toBe('false')
+    video.dispatchEvent(new Event('playing'))
+    expect(player.dataset.started).toBe('true')
+  })
+
+  describe('play on click', () => {
+    it('waits for the start button, then hands focus to the controls', () => {
+      const { player, video, play, startBtn } = mount({
+        autoplay: false,
+        start: true
+      })
+      expect(playSpy).not.toHaveBeenCalled()
+
+      startBtn!.focus()
+      startBtn!.click()
+      expect(playSpy).toHaveBeenCalledTimes(1)
+      expect(player.hasAttribute('data-loading')).toBe(true)
+
+      video.dispatchEvent(new Event('playing'))
+      expect(player.hasAttribute('data-loading')).toBe(false)
+      expect(document.activeElement).toBe(play)
+    })
+
+    it('returns to the picture and the start button when it ends', () => {
+      const { player, video, play, startBtn } = mount({
+        autoplay: false,
+        start: true
+      })
+      startBtn!.click()
+      video.dispatchEvent(new Event('playing'))
+      play.focus()
+
+      video.dispatchEvent(new Event('ended'))
+      expect(player.dataset.started).toBe('false')
+      expect(document.activeElement).toBe(startBtn)
+    })
+
+    it('leaves focus alone when it is elsewhere on the page', () => {
+      const { video } = mount({ autoplay: false, start: true })
+      video.dispatchEvent(new Event('playing'))
+      expect(document.activeElement).toBe(document.body)
+    })
+
+    it('clears the loading state when the video cannot play', async () => {
+      const { player, startBtn } = mount({ autoplay: false, start: true })
+      playSpy.mockRejectedValueOnce(new Error('NotSupportedError'))
+      startBtn!.click()
+      await vi.waitFor(() =>
+        expect(player.hasAttribute('data-loading')).toBe(false)
+      )
+    })
   })
 })
