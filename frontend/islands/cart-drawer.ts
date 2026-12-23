@@ -2,8 +2,9 @@
  * @file `<cart-drawer>` — slide-out cart built on a native modal `<dialog>`.
  *
  * The dialog (`#CartDrawer`) provides focus containment, Escape-to-close and
- * focus return; this island opens it on `cart:added` and from the header
- * cart icon, re-renders its contents, and adds backdrop click-to-close.
+ * focus return. lib/cart-drawer-loader.ts opens it from the header cart icon
+ * and downloads this island on first use. The island opens it on `cart:added`,
+ * re-renders its contents, and adds backdrop click-to-close.
  */
 import { onCartEvent, CartAddedDetail } from '@/lib/cart-events'
 import {
@@ -32,7 +33,6 @@ export class CartDrawer extends window.HTMLElement {
 
     closeOnBackdropClick(dialog, signal)
     polyfillInvokerCommands(dialog, signal)
-    this.setHeaderCartIconAccessibility(signal)
 
     const offAdded = onCartEvent('added', (detail) => {
       this.renderContents(detail)
@@ -40,9 +40,7 @@ export class CartDrawer extends window.HTMLElement {
     })
 
     // The whole drawer can be replaced by a section re-render; without
-    // cleanup the detached instance stays subscribed to cart:added and the
-    // surviving #cart-icon-bubble accumulates one more click handler per
-    // replacement.
+    // cleanup the detached instance stays subscribed to cart:added.
     this.#cleanup = () => {
       controller.abort()
       offAdded()
@@ -52,35 +50,6 @@ export class CartDrawer extends window.HTMLElement {
   disconnectedCallback() {
     this.#cleanup?.()
     this.#cleanup = undefined
-  }
-
-  setHeaderCartIconAccessibility(signal: AbortSignal) {
-    // The icon lives in the header section — optional, not an invariant of
-    // this island's own markup. It stays a link to /cart so it still works
-    // before hydration and without JS.
-    const cartLink = document.getElementById('cart-icon-bubble')
-    if (!cartLink) return
-
-    cartLink.setAttribute('role', 'button')
-    cartLink.setAttribute('aria-haspopup', 'dialog')
-    cartLink.addEventListener(
-      'click',
-      (event) => {
-        event.preventDefault()
-        this.open()
-      },
-      { signal }
-    )
-    cartLink.addEventListener(
-      'keydown',
-      (event) => {
-        if (event.code.toUpperCase() === 'SPACE') {
-          event.preventDefault()
-          this.open()
-        }
-      },
-      { signal }
-    )
   }
 
   /** Open the drawer. The dialog returns focus to the opener on close. */

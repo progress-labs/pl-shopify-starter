@@ -19,7 +19,7 @@
   endif
 -%}
 
-<predictive-search client:idle data-section-id="predictive-search" class="contents">
+<predictive-search client:interaction data-section-id="predictive-search" class="contents">
   <form action="{{ routes.search_url }}" method="get" role="search" class="{{ form_class }}">
     <input type="hidden" name="type" value="product">
     <input type="hidden" name="options[prefix]" value="last">

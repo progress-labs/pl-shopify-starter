@@ -106,7 +106,7 @@
         <quantity-input
           class="flex min-h-[theme(spacing.10)] max-w-[107px] rounded border"
           {% if drawer %}
-            client:idle
+            client:visible
           {% endif %}
         >
           <button
@@ -142,6 +142,9 @@
           id="{{ remove_id }}"
           data-index="{{ line }}"
           data-key="{{ item.key }}"
+          {% if drawer %}
+            client:visible
+          {% endif %}
         >
           {%- if drawer -%}
             <button

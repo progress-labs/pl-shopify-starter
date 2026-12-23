@@ -11,7 +11,7 @@
  * Escape closes the list, and Tab leaves it.
  *
  * Expected DOM:
- *   <predictive-search client:idle data-section-id="predictive-search">
+ *   <predictive-search client:interaction data-section-id="predictive-search">
  *     <form action="/search" role="search">
  *       <input type="search" name="q" role="combobox"
  *              aria-expanded="false" aria-controls="{panel id}"
@@ -79,6 +79,11 @@ export class PredictiveSearch extends window.HTMLElement {
       },
       { signal }
     )
+
+    // The island loads when the shopper reaches the field, so they may have
+    // typed before it was ready.
+    const typed = this.#input.value.trim()
+    if (typed && this.#input.value !== this.#input.defaultValue) search(typed)
 
     this.#input.addEventListener(
       'focus',

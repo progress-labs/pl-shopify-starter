@@ -17,6 +17,7 @@
  *
  * https://shopify.dev/docs/api/storefront-events-and-actions/actions/configure
  */
+import { openCartDrawer } from '@/lib/cart-drawer-loader'
 import { announce } from '@/lib/cart-live-region'
 import { captureException } from '@/lib/error-tracking'
 
@@ -147,16 +148,14 @@ export async function refreshCartSections(
 }
 
 /** Opens the cart drawer, or goes to the cart page when there isn't one. */
-export async function openCart(): Promise<void> {
-  if (document.querySelector('cart-drawer')) {
-    // The drawer island is a lazy chunk; wait for it to define itself.
-    await window.customElements.whenDefined('cart-drawer')
-    document.querySelector('cart-drawer')?.open()
-    return
-  }
-  if (window.location.pathname !== window.routes.cart_url) {
+export function openCart(): Promise<void> {
+  if (
+    !openCartDrawer() &&
+    window.location.pathname !== window.routes.cart_url
+  ) {
     window.location.assign(window.routes.cart_url)
   }
+  return Promise.resolve()
 }
 
 function eventTarget(meta: UpdateCartEventTargetMeta): EventTarget | null {

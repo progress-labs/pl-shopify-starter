@@ -103,30 +103,18 @@ describe('refreshCartSections', () => {
 })
 
 describe('openCart', () => {
-  it('opens the cart drawer once its island is defined', async () => {
-    document.body.innerHTML = '<cart-drawer></cart-drawer>'
-    const open = vi.fn()
-    if (!window.customElements.get('cart-drawer')) {
-      window.customElements.define(
-        'cart-drawer',
-        class extends HTMLElement {
-          open() {
-            open()
-          }
-        }
-      )
-    }
-    // The element was parsed before definition; upgrade it.
-    window.customElements.upgrade(document.body)
-    ;(
-      document.querySelector('cart-drawer') as unknown as { open: () => void }
-    ).open = open
+  it('opens the cart drawer without waiting for its island', () => {
+    document.body.innerHTML =
+      '<cart-drawer><dialog id="CartDrawer"></dialog></cart-drawer>'
+    const dialog = document.querySelector('dialog')!
+    const showModal = vi.fn()
+    dialog.showModal = showModal
 
-    await openCart()
-    expect(open).toHaveBeenCalled()
+    void openCart()
+    expect(showModal).toHaveBeenCalled()
   })
 
-  it('goes to the cart page when there is no drawer', async () => {
+  it('goes to the cart page when there is no drawer', () => {
     const assign = vi.fn()
     const original = window.location
     Object.defineProperty(window, 'location', {
@@ -134,7 +122,7 @@ describe('openCart', () => {
       configurable: true
     })
 
-    await openCart()
+    void openCart()
     expect(assign).toHaveBeenCalledWith('/cart')
 
     Object.defineProperty(window, 'location', {

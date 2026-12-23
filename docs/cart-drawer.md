@@ -22,7 +22,8 @@ cart-drawer                    # Main drawer container, handles open/close
 | `sections/cart-drawer.liquid`            | Section wrapper (renders the snippet)         |
 | `frontend/lib/cart-events.ts`            | Global cart event helpers                     |
 | `frontend/lib/cart-api.ts`               | Handles `cart:add` events, adds items to cart |
-| `frontend/islands/cart-drawer.ts`        | Drawer open/close behavior, focus management  |
+| `frontend/lib/cart-drawer-loader.ts`     | Opens the drawer, loads its islands           |
+| `frontend/islands/cart-drawer.ts`        | Drawer contents, backdrop click-to-close      |
 | `frontend/islands/cart-drawer-items.ts`  | Cart updates, extends `cart-items.ts`         |
 | `frontend/islands/cart-items.ts`         | Base class for cart item management           |
 | `frontend/islands/quantity-input.ts`     | Quantity increment/decrement                  |
@@ -40,7 +41,7 @@ The outer container that controls drawer visibility and manages accessibility.
 - Wraps a native `<dialog id="CartDrawer">` opened with `showModal()`, which gives focus containment, Escape-to-close and focus return for free
 - Animates in and out with `@starting-style` (no `.active` class)
 - Closes on backdrop click (`lib/dialog.ts`)
-- Attaches click handler to `#cart-icon-bubble` in the header
+- Opens from `#cart-icon-bubble` in the header through `lib/cart-drawer-loader.ts`, before this island has loaded
 - Listens for `cart:added` event to open and render new contents
 
 **Key Methods:**
@@ -88,7 +89,7 @@ Shared logic between drawer cart and full cart page. Located at `frontend/island
 2. Dispatches `cart:adding` event
 3. POSTs to `/cart/add.js` with form data + sections to render
 4. On success, dispatches `cart:added` event with cart data and sections
-5. `cart-drawer` listens for `cart:added`, calls `renderContents()` and `open()`
+5. `cart-drawer` listens for `cart:added`, calls `renderContents()` and `open()`. If its island hasn't loaded yet, `lib/cart-drawer-loader.ts` waits for it and does the same; the download starts at `cart:adding`
 
 ### Updating Quantity
 
@@ -123,7 +124,9 @@ Sections rendered on cart update:
 
 ## Hydration
 
-All cart components use `client:idle` hydration directive, meaning they hydrate when the browser's main thread is free. This ensures the drawer is interactive shortly after page load without blocking initial render.
+The drawer's JavaScript loads on first use, so pages where nobody opens the cart never download it. `lib/cart-drawer-loader.ts`, part of the entry script, starts the download when the shopper points at, focuses or presses the cart icon, or adds something to the cart. It opens the `<dialog>` straight away, because Liquid has already rendered the contents.
+
+`cart-drawer` uses `client:interaction`. The islands inside it use `client:visible`: nothing in a closed `<dialog>` is visible, so they load when it opens.
 
 ## Accessibility Features
 
@@ -211,7 +214,7 @@ The cart API listener (`frontend/lib/cart-api.ts`) handles the request and dispa
 To add new functionality:
 
 1. **Listen to cart events**: Use `onCartEvent()` to react to cart changes without modifying existing components
-2. **New island component**: Create in `frontend/islands/`, extend `HTMLElement`, use `client:idle` directive
+2. **New island component**: Create in `frontend/islands/`, extend `HTMLElement`, use the `client:visible` directive
 3. **Modify sections to render**: Override `getSectionsToRender()` in `cart-drawer-items.ts` if you need additional sections updated
 4. **Add Liquid markup**: Edit `snippets/cart-drawer.liquid` for structural changes
 5. **New settings**: Add to the "Cart" section in `config/settings_schema.json`

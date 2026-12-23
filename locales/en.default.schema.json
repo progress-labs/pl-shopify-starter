@@ -30,6 +30,19 @@
     }
   },
   "blocks": {
+    "app_space": {
+      "name": "App with reserved space",
+      "settings": {
+        "info": "Add an app's block inside and set the height it takes up once loaded, so the page doesn't jump. Too much height leaves a gap.",
+        "height_mobile": {
+          "label": "Height on phones"
+        },
+        "height_desktop": {
+          "label": "Height on larger screens",
+          "info": "From 768px wide."
+        }
+      }
+    },
     "footer_social_links": {
       "name": "Social links",
       "settings": {

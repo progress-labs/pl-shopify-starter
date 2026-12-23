@@ -136,9 +136,12 @@ To update part of a page from the server, render it in Liquid and fetch it throu
 | `client:visible`         | As the element nears the viewport (200px margin)                 | The default. Anything below the fold        |
 | `client:idle`            | When the main thread is free (`requestIdleCallback`, 1.5s limit) | Interactivity above the fold: product form  |
 | `client:media="(query)"` | When the media query matches                                     | Behaviour that only applies at a breakpoint |
+| `client:interaction`     | On the first hover, focus or touch inside the element            | Behaviour few shoppers use: search, cart    |
 | none                     | Immediately                                                      | Rarely; say why in a comment                |
 
 revive also prefetches an island's module on hover, focus or touch.
+
+The event that wakes a `client:interaction` island is over before its module arrives. Use it only when the first tap works without the island, as with a native `<dialog>` or a form, or when the island catches up in `connectedCallback`, as `predictive-search` does with text already typed. Islands inside a closed `<dialog>` can use `client:visible`: they load when it opens.
 
 ### Writing one
 
@@ -291,7 +294,7 @@ Speed is part of every section, not a later pass.
 
 **Layout stability.** Every image and video reserves its space: `responsive-image` always outputs `width` and `height`; for anything else, set an aspect ratio. Don't insert content above existing content after load without reserving its space. A section looks complete before its island hydrates; islands enhance, they don't render the first view.
 
-**JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`. Preload only what shoppers use first, because each preload competes with the main picture: the cart drawer isn't preloaded.
+**JavaScript.** Default to `client:visible`. Don't add a runtime dependency to an island without agreeing it first. Listen passively to scroll and touch events, batch DOM reads before writes, and prefer `IntersectionObserver` and `ResizeObserver` to scroll and resize handlers. An island that is interactive above the fold on a key template can be preloaded from `layout/theme.liquid` with `{% render 'island-preload', island: '<name>' %}`. Preload only what shoppers use first, because each preload competes with the main picture: the cart drawer isn't preloaded, and loads on first use (`frontend/lib/cart-drawer-loader.ts`).
 
 **Next pages.** `layout/theme.liquid` prerenders product pages and prefetches collection pages when a shopper hovers or presses a link, and `sections/main-collection.liquid` prefetches its first four products as soon as it loads. The store renders every page fetched this way, so don't add more automatic prefetches without measuring. Never speculate on cart, checkout or account URLs.
 
@@ -311,6 +314,7 @@ Third-party apps are where real stores get slow, so the theme accepts apps in on
   - **The theme shows its own subscription options:** render `snippets/recharge-widget-off.liquid` in that section or block, as `blocks/selling-plan-picker.liquid` does. The widget then never loads. The switch comes from Recharge's script and isn't in their public docs, so recheck it if they replace the script.
   - **The theme doesn't:** the widget appears and `product-form` sends the plan it picks. It takes the theme's colors; adjust the `--option-*` values on `.rc-container` in `components.css` for each brand.
 - App blocks can go in `sections/section.liquid` (the generic "Section"), `main-page`, `main-product` (beside the buy button in the Details block, or full width below the product), `main-cart`, `main-article`, `footer`, `email-signup-banner`, `collection-list` and `featured-collection`. Add `@app` to a new section when apps could reasonably live there.
+- An app that fills in its content after the page loads pushes everything below it down. Put its block inside the **App with reserved space** block (`blocks/app-space.liquid`) and set the height it takes up, on phones and on larger screens. To find the height, load the page, inspect the app's `.shopify-app-block` element and note its height at both widths. Do this for apps near the top of the page, such as star ratings under the product title. A height that's too big leaves a gap.
 - Before you add an app to a client store, compare a Lighthouse run of the product page with the app's embed on and off, and record the difference in the store's notes.
 
 ## Accessibility checks
