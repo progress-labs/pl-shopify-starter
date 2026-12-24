@@ -215,7 +215,7 @@ const off = onCartEvent('added', ({ sections }) => this.render(sections))
 dispatchCartEvent('add', { variantId, quantity: 1 })
 ```
 
-- For cart changes, dispatch `cart:add` and let `frontend/lib/cart-api.ts` call the API. New islands don't call the cart endpoints directly.
+- For cart changes, dispatch `cart:add` and let `frontend/lib/cart-api.ts` call the API. To change a cart that already has something in it (quantity, note, attributes), call `frontend/lib/cart-update.ts`. New islands don't call the cart endpoints directly.
 - A new family (`variant:change`, say) gets its own `frontend/lib/<namespace>-events.ts` with the same shape. Don't dispatch untyped events straight from an island.
 
 ### Shopify's standard events and actions

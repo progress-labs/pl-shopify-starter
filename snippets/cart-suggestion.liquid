@@ -1,0 +1,54 @@
+{% doc %}
+  Renders one suggested product in the cart drawer (sections/cart-suggestions.liquid).
+
+  A product with one variant gets an Add button. One with options to choose, or
+  sold only by subscription, links to its page instead.
+
+  @param {product} product - the product to suggest
+{% enddoc %}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign can_add = false
+  if product.variants.size == 1 and product.requires_selling_plan == false
+    assign can_add = true
+  endif
+  assign title = product.title | escape
+-%}
+
+<li class="grid grid-cols-[auto_1fr_auto] items-center gap-4">
+  <div class="h-16 w-16 overflow-hidden rounded border bg-primary/5">
+    {%- if product.featured_image -%}
+      {%- render 'responsive-image',
+        image: product.featured_image,
+        sizes: '64px',
+        widths: '64, 128, 192',
+        class: 'size-full object-cover'
+      -%}
+    {%- endif -%}
+  </div>
+  <div class="grid gap-1">
+    <h4 class="text-copy">
+      <a href="{{ product.url }}">{{ title }}</a>
+    </h4>
+    {%- render 'price', product: product -%}
+  </div>
+  {%- if can_add -%}
+    <button
+      type="button"
+      class="rounded border border-primary/60 px-4 py-2 text-copy transition hover:border-primary aria-disabled:cursor-wait aria-disabled:opacity-50"
+      aria-label="{{ 'sections.cart_suggestions.add_title' | t: title: title }}"
+      data-variant-id="{{ variant.id }}"
+    >
+      {{ 'sections.cart_suggestions.add' | t }}
+    </button>
+  {%- else -%}
+    <a
+      href="{{ product.url }}"
+      class="rounded border border-primary/60 px-4 py-2 text-copy transition hover:border-primary"
+      aria-label="{{ 'sections.cart_suggestions.view_title' | t: title: title }}"
+    >
+      {{- 'sections.cart_suggestions.view' | t -}}
+    </a>
+  {%- endif -%}
+</li>

@@ -132,6 +132,33 @@
         "label": "Free shipping from",
         "info": "In your store's currency, compared with the cart total after discounts. Hidden for shoppers paying in another currency, unless their market has a free shipping amount.",
         "visible_if": "{{ settings.show_shipping_bar }}"
+      },
+      {
+        "type": "header",
+        "content": "Suggested products"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_cart_suggestions",
+        "label": "Suggest products in the cart drawer",
+        "info": "Shows the complementary products of the items in the cart. Set them in Shopify's Search & Discovery app.",
+        "default": false
+      },
+      {
+        "type": "collection",
+        "id": "cart_suggestions_collection",
+        "label": "Fallback collection",
+        "info": "Fills the remaining places when there aren't enough complementary products. Leave blank to show only those."
+      },
+      {
+        "type": "range",
+        "id": "cart_suggestions_limit",
+        "label": "Maximum products to suggest",
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "default": 3,
+        "visible_if": "{{ settings.show_cart_suggestions }}"
       }
     ]
   },

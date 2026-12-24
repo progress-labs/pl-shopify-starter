@@ -1,0 +1,72 @@
+{%- comment -%}
+  Section: Cart suggestions
+  Products to add from the cart drawer. Not placed by merchants: the
+  cart-suggestions island fetches it on its own, because a cart update already
+  asks Shopify for up to four of the five sections one request allows.
+
+  Picks come from the complementary products set on each product in the cart
+  (Shopify Search & Discovery), then from the fallback collection. Products
+  already in the cart, sold out or already picked are skipped. With nothing to
+  show, it renders nothing.
+
+  Theme settings (Cart):
+  | Setting                     | Type       | Required |
+  |-----------------------------|------------|----------|
+  | show_cart_suggestions       | checkbox   | No       |
+  | cart_suggestions_collection | collection | No       |
+  | cart_suggestions_limit      | range      | No       |
+{%- endcomment -%}
+
+{%- liquid
+  assign shown = 0
+  assign skip = cart.items | map: 'product_id' | join: ',' | prepend: ',' | append: ','
+  assign item_count = cart.items.size
+-%}
+
+{%- capture suggestions -%}
+  {%- if settings.show_cart_suggestions and item_count > 0 -%}
+    {%- # One pass per cart item, and a last one for the collection -%}
+    {%- for index in (0..item_count) -%}
+      {%- liquid
+        if shown >= settings.cart_suggestions_limit
+          break
+        endif
+        if index < item_count
+          assign products = cart.items[index].product.metafields['shopify--discovery--product_recommendation'].complementary_products.value
+        else
+          assign products = settings.cart_suggestions_collection.products
+        endif
+      -%}
+      {%- for product in products -%}
+        {%- liquid
+          if shown >= settings.cart_suggestions_limit
+            break
+          endif
+          assign token = product.id | prepend: ',' | append: ','
+          if skip contains token or product.available == false
+            continue
+          endif
+          assign skip = skip | append: product.id | append: ','
+          assign shown = shown | plus: 1
+        -%}
+        {%- render 'cart-suggestion', product: product -%}
+      {%- endfor -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endcapture -%}
+
+{%- if shown > 0 -%}
+  <div class="grid gap-4 border-t px-6 py-6 md:px-12" data-suggestions>
+    <h3 class="text-copy font-body-weight-bold">{{ 'sections.cart_suggestions.heading' | t }}</h3>
+    <ul role="list" class="grid gap-4">
+      {{ suggestions }}
+    </ul>
+    <p class="text-copy text-error empty:hidden" role="alert" data-error></p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.cart_suggestions.name"
+}
+{% endschema %}
