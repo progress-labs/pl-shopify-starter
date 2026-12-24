@@ -78,7 +78,18 @@ export class CartDrawer extends window.HTMLElement {
           section.selector
         )
       })
+      this.restoreFocus()
     })
+  }
+
+  /**
+   * Under a view transition the contents are swapped after the drawer opens,
+   * which removes the element that showModal() focused and drops focus to
+   * the page body. Put it back on the dialog, so its name is read out.
+   */
+  restoreFocus() {
+    const { dialog } = this
+    if (dialog.open && !dialog.contains(document.activeElement)) dialog.focus()
   }
 
   getSectionInnerHTML(html: string, selector: string = '.shopify-section') {

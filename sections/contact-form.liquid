@@ -6,11 +6,11 @@
         <h2 class="mb-12 text-lead" tabindex="-1" autofocus>{{ 'templates.contact.form.post_success' | t }}</h2>
       {%- elsif form.errors -%}
         <div class="">
-          <h2 class="text-lead text-red-500" role="alert" tabindex="-1" autofocus>
+          <h2 class="text-lead text-error" role="alert" tabindex="-1" autofocus>
             {{ 'templates.contact.form.error_heading' | t }}
           </h2>
         </div>
-        <ul class="mb-12 list-inside list-disc text-red-500" role="list">
+        <ul class="mb-12 list-inside list-disc text-error" role="list">
           <li>
             <a href="#ContactForm-email" class="">
               {{ form.errors.translated_fields.email | capitalize }}
@@ -25,7 +25,7 @@
             {{- 'templates.contact.form.name' | t -}}
           </label>
           <input
-            class="appearance-none rounded border border-white bg-transparent bg-none px-4 py-3"
+            class="appearance-none rounded border border-primary/60 bg-transparent bg-none px-4 py-3"
             autocomplete="name"
             type="text"
             id="ContactForm-name"
@@ -42,7 +42,7 @@
             autocomplete="email"
             type="email"
             id="ContactForm-email"
-            class="appearance-none rounded border border-white bg-transparent bg-none px-4 py-3"
+            class="appearance-none rounded border border-primary/60 bg-transparent bg-none px-4 py-3"
             name="contact[email]"
             spellcheck="false"
             autocapitalize="off"
@@ -54,7 +54,7 @@
             {% endif %}
           >
           {%- if form.errors contains 'email' -%}
-            <p class="text-red-500" id="ContactForm-email-error">
+            <p class="text-error" id="ContactForm-email-error">
               <span class="sr-only">{{ 'accessibility.error' | t }}</span>
               <span class="">
                 {{- form.errors.translated_fields.email | capitalize }}
@@ -71,7 +71,7 @@
         <input
           type="tel"
           id="ContactForm-phone"
-          class="appearance-none rounded border border-white bg-transparent bg-none px-4 py-3"
+          class="appearance-none rounded border border-primary/60 bg-transparent bg-none px-4 py-3"
           autocomplete="tel"
           name="contact[{{ 'templates.contact.form.phone' | t }}]"
           pattern="[0-9\-]*"
@@ -82,7 +82,7 @@
         <label class="" for="ContactForm-body">{{ 'templates.contact.form.comment' | t }}</label>
         <textarea
           id="ContactForm-body"
-          class="min-h-[100px] appearance-none rounded border border-white bg-primary bg-transparent bg-none text-primary"
+          class="min-h-[100px] appearance-none rounded border border-primary/60 bg-transparent bg-none"
           name="contact[{{ 'templates.contact.form.comment' | t }}]"
         >
           {{- form.body -}}
