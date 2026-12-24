@@ -1,20 +1,17 @@
 /**
  * Cart API
  *
- * Centralized cart operations that dispatch events for UI components to react to.
+ * Adds to the cart and dispatches events for UI components to react to.
  *
  * Functions:
  *   - addToCart({ variantId, quantity, properties, sellingPlanId })
- *   - updateCartItem({ line, quantity, sections })
  *
  * Events dispatched:
- *   - cart:adding/added       - Add to cart lifecycle
- *   - cart:updating/updated   - Update quantity lifecycle
- *   - cart:removing/removed   - Remove item lifecycle (quantity = 0)
- *   - cart:error              - Any API error
+ *   - cart:adding/added - Add to cart lifecycle
+ *   - cart:error        - Any API error
  *
- * This module is part of the entry script. The note and attribute calls, which
- * only lazy islands make, are in cart-update.ts.
+ * This module is part of the entry script. Changes to a cart that already has
+ * something in it, which only lazy islands make, are in cart-update.ts.
  */
 
 import { CartAddDetail, dispatchCartEvent } from '@/lib/cart-events'
@@ -39,17 +36,6 @@ export interface CartApiResponse {
   description?: string
   sections: Record<string, string | null>
   [key: string]: unknown
-}
-
-interface CartUpdateDetail {
-  /** 1-based line item index */
-  line: string | number
-  /** New quantity (0 = remove) */
-  quantity: number | string
-  /** Section IDs to re-render */
-  sections?: string[]
-  /** The line item's key (`item.key`), passed on to cart:updating */
-  key?: string
 }
 
 /**
@@ -165,95 +151,6 @@ export async function addToCart({
     dispatchCartEvent('error', {
       error: e instanceof Error ? e : String(e),
       action: 'add'
-    })
-  }
-}
-
-/**
- * Update a line item's quantity in the cart
- * @returns Cart state on success, undefined on error
- */
-export async function updateCartItem({
-  line,
-  quantity,
-  sections = [],
-  key
-}: CartUpdateDetail): Promise<unknown> {
-  if (!line) {
-    dispatchCartEvent('error', {
-      error: 'No line item index provided',
-      action: 'update'
-    })
-    return
-  }
-
-  const isRemoving = parseInt(String(quantity), 10) === 0
-
-  dispatchCartEvent('updating', { line, quantity, ...(key ? { key } : {}) })
-
-  if (isRemoving) {
-    dispatchCartEvent('removing', { line })
-  }
-
-  const body = {
-    line,
-    quantity: parseInt(String(quantity), 10),
-    sections,
-    sections_url: window.location.pathname
-  }
-
-  try {
-    const response = await fetch(window.routes.cart_change_url, {
-      ...fetchConfig(),
-      body: JSON.stringify(body),
-      signal: acquireSignal(`change:${line}`)
-    })
-
-    if (
-      !response.ok &&
-      !response.headers.get('content-type')?.includes('json')
-    ) {
-      dispatchCartEvent('error', {
-        error: window.cartStrings.error,
-        failed: true,
-        action: isRemoving ? 'remove' : 'update',
-        line
-      })
-      return
-    }
-
-    const data = (await response.json()) as CartApiResponse
-
-    if (data.status) {
-      dispatchCartEvent('error', {
-        error: data.description ?? window.cartStrings.error,
-        action: isRemoving ? 'remove' : 'update',
-        line
-      })
-      return
-    }
-
-    dispatchCartEvent('updated', {
-      line,
-      cart: data,
-      sections: data.sections
-    })
-
-    if (isRemoving) {
-      dispatchCartEvent('removed', {
-        line,
-        cart: data,
-        sections: data.sections
-      })
-    }
-
-    return data
-  } catch (e) {
-    if (isAbortError(e)) return
-    dispatchCartEvent('error', {
-      error: e instanceof Error ? e : String(e),
-      action: isRemoving ? 'remove' : 'update',
-      line
     })
   }
 }

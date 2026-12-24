@@ -12,7 +12,7 @@
  * @fires cart:error    - On fetch failure (`{ error, action }`)
  */
 import { debounce } from '@/lib/utils'
-import { updateCartItem } from '@/lib/cart-api'
+import { updateCartItem } from '@/lib/cart-update'
 import { announce } from '@/lib/cart-live-region'
 import { must } from '@/lib/dom'
 import { withViewTransition } from '@/lib/view-transition'

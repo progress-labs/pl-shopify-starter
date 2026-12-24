@@ -80,6 +80,7 @@
         "frontend/islands/cart-drawer-items.ts",
         "frontend/islands/cart-note.ts",
         "frontend/islands/cart-gift-message.ts",
+        "frontend/islands/cart-suggestions.ts",
         "frontend/islands/header-drawer.ts",
         "frontend/islands/newsletter-form.ts",
         "frontend/islands/predictive-search.ts",

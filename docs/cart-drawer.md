@@ -8,11 +8,12 @@ The cart drawer uses a component hierarchy of Web Components (custom elements) t
 
 ```
 cart-drawer                    # Main drawer container, handles open/close
-└── cart-drawer-items          # Manages cart line items and updates
-    ├── quantity-input         # +/- buttons for quantity changes
-    ├── cart-remove-button     # Remove item from cart
-    ├── cart-note              # Optional order note textarea
-    └── cart-gift-message      # Optional gift message textarea
+├── cart-drawer-items          # Manages cart line items and updates
+│   ├── quantity-input         # +/- buttons for quantity changes
+│   ├── cart-remove-button     # Remove item from cart
+│   ├── cart-note              # Optional order note textarea
+│   └── cart-gift-message      # Optional gift message textarea
+└── cart-suggestions           # Optional suggested products
 ```
 
 ## File Structure
@@ -21,9 +22,10 @@ cart-drawer                    # Main drawer container, handles open/close
 | ---------------------------------------- | --------------------------------------------- |
 | `snippets/cart-drawer.liquid`            | Main Liquid template with HTML structure      |
 | `sections/cart-drawer.liquid`            | Section wrapper (renders the snippet)         |
+| `sections/cart-suggestions.liquid`       | Picks and renders suggested products          |
 | `frontend/lib/cart-events.ts`            | Global cart event helpers                     |
 | `frontend/lib/cart-api.ts`               | Handles `cart:add` events, adds items to cart |
-| `frontend/lib/cart-update.ts`            | Saves the note and cart attributes            |
+| `frontend/lib/cart-update.ts`            | Changes quantities, the note and attributes   |
 | `frontend/lib/cart-drawer-loader.ts`     | Opens the drawer, loads its islands           |
 | `frontend/islands/cart-drawer.ts`        | Drawer contents, backdrop click-to-close      |
 | `frontend/islands/cart-drawer-items.ts`  | Cart updates, extends `cart-items.ts`         |
@@ -32,6 +34,7 @@ cart-drawer                    # Main drawer container, handles open/close
 | `frontend/islands/cart-remove-button.ts` | Item removal                                  |
 | `frontend/islands/cart-note.ts`          | Order note persistence                        |
 | `frontend/islands/cart-gift-message.ts`  | Gift message persistence                      |
+| `frontend/islands/cart-suggestions.ts`   | Fetches and adds suggested products           |
 
 ## Component Relationships
 
@@ -86,6 +89,8 @@ Shared logic between drawer cart and full cart page. Located at `frontend/island
 
 **cart-gift-message**: Saves the gift message as a cart attribute through `/cart/update.js` when the shopper leaves the field, dispatches `cart:attributes-updated` event.
 
+**cart-suggestions**: Fetches `sections/cart-suggestions.liquid` when the drawer opens, dispatches `cart:add` from its Add buttons and moves focus to the added item.
+
 ## Data Flow
 
 ### Adding a Product (product-form.ts)
@@ -115,13 +120,16 @@ The browser can restore a page from memory when the shopper presses Back, with t
 
 Cart behavior is controlled via theme settings in `config/settings_schema.json`:
 
-| Setting                   | Values           | Description                                                    |
-| ------------------------- | ---------------- | -------------------------------------------------------------- |
-| `cart_type`               | `drawer`, `page` | Whether to use drawer or redirect to cart page                 |
-| `show_cart_note`          | `true/false`     | Display order note textarea in drawer                          |
-| `show_gift_message`       | `true/false`     | Show the gift message field in the drawer and on the cart page |
-| `show_shipping_bar`       | `true/false`     | Show the free shipping bar in the drawer and on the cart page  |
-| `free_shipping_threshold` | number           | Amount for free shipping, in the store's currency              |
+| Setting                       | Values           | Description                                                    |
+| ----------------------------- | ---------------- | -------------------------------------------------------------- |
+| `cart_type`                   | `drawer`, `page` | Whether to use drawer or redirect to cart page                 |
+| `show_cart_note`              | `true/false`     | Display order note textarea in drawer                          |
+| `show_gift_message`           | `true/false`     | Show the gift message field in the drawer and on the cart page |
+| `show_shipping_bar`           | `true/false`     | Show the free shipping bar in the drawer and on the cart page  |
+| `free_shipping_threshold`     | number           | Amount for free shipping, in the store's currency              |
+| `show_cart_suggestions`       | `true/false`     | Suggest products in the drawer                                 |
+| `cart_suggestions_collection` | collection       | Fills the places complementary products leave empty            |
+| `cart_suggestions_limit`      | 1 to 6           | How many products to suggest                                   |
 
 The drawer only renders when `settings.cart_type == 'drawer'` (see `layout/theme.liquid`).
 
@@ -137,6 +145,14 @@ The amount comes from the first of these that applies, and the bar hides when ne
 ### Gift message
 
 `snippets/cart-gift-message.liquid` saves to the cart attribute `Gift message`, which shows on the order in Shopify. It's separate from the cart note, so a store can use both. The attribute name isn't translated, because the store's team and any fulfillment app read it. The field is part of the cart form, so it also saves without JavaScript.
+
+### Suggested products
+
+`sections/cart-suggestions.liquid` picks up to `cart_suggestions_limit` products for the drawer: first the complementary products of each item in the cart (the `shopify--discovery--product_recommendation.complementary_products` metafield, set in Shopify's Search & Discovery app), then the fallback collection. It skips products already in the cart or sold out, and shows nothing when none are left.
+
+A product with one variant gets an Add button. One with options, or sold only by subscription, links to its page.
+
+The drawer only holds an empty `<cart-suggestions>` element, so pages don't carry product cards nobody has asked for. The island fetches the section when the drawer opens, in a request of its own because Shopify renders at most five sections per request. Its URL names the products in the cart, so a quantity change reuses the last response.
 
 ## Section Rendering
 

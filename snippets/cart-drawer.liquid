@@ -81,6 +81,14 @@
         </p>
       </form>
     </cart-drawer-items>
+    {%- if settings.show_cart_suggestions and cart != empty -%}
+      {%- # The product ids make the URL change only when the picks can -%}
+      {%- assign product_ids = cart.items | map: 'product_id' | uniq | join: ',' -%}
+      <cart-suggestions
+        data-url="{{ routes.cart_url }}?section_id=cart-suggestions&products={{ product_ids }}"
+        client:visible
+      ></cart-suggestions>
+    {%- endif -%}
     <div class="mt-auto grid gap-6 border-t p-6 md:px-12 [.is-empty_&]:hidden">
       {%- render 'cart-summary', role_status: true -%}
 
