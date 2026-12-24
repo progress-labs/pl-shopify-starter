@@ -88,8 +88,9 @@ export function resetStandardEvents(): void {
 
 /**
  * An in-flight cart operation's standard event promise, keyed like the
- * requests in lib/cart-api.ts ('add', 'line:<n>', 'note', 'attributes'), so a request that
- * supersedes another also supersedes its event.
+ * requests in lib/cart-api.ts and cart-update.ts ('add', 'line:<n>', 'note',
+ * 'attributes'), so a request that supersedes another also supersedes its
+ * event.
  */
 const pending = new Map<string, Promise<Deferred<CartMutationResult> | null>>()
 

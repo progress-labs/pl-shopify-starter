@@ -4,7 +4,7 @@ const { updateCartItem, announce } = vi.hoisted(() => ({
   updateCartItem: vi.fn(),
   announce: vi.fn()
 }))
-vi.mock('@/lib/cart-api', () => ({ updateCartItem }))
+vi.mock('@/lib/cart-update', () => ({ updateCartItem }))
 vi.mock('@/lib/cart-live-region', () => ({ announce }))
 
 import type CartItems from './cart-items'

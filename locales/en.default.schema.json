@@ -25,6 +25,9 @@
         }
       }
     },
+    "cart_suggestions": {
+      "name": "Cart suggestions"
+    },
     "predictive_search": {
       "name": "Predictive search"
     }
