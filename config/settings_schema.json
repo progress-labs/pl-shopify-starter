@@ -107,6 +107,24 @@
         "id": "show_cart_note",
         "label": "Enable cart note",
         "default": false
+      },
+      {
+        "type": "header",
+        "content": "Free shipping bar"
+      },
+      {
+        "type": "checkbox",
+        "id": "show_shipping_bar",
+        "label": "Show free shipping bar",
+        "info": "Shows shoppers how much more to spend. It doesn't set the shipping rate: create the matching free shipping rate or discount in Shopify, and change both together.",
+        "default": false
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping from",
+        "info": "In your store's currency, compared with the cart total after discounts. Hidden for shoppers paying in another currency, unless their market has a free shipping amount.",
+        "visible_if": "{{ settings.show_shipping_bar }}"
       }
     ]
   },
