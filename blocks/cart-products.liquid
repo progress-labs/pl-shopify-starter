@@ -17,6 +17,12 @@
     <div class="grid gap-8 pb-12 md:grid-cols-2 md:items-start md:gap-8 lg:gap-12">
       <div class="flex-grow md:translate-y-4">
         <div id="main-cart-items" data-id="{{ section.id }}" class="js-contents">
+          {%- # In here so it re-renders with the items after a cart update -%}
+          {%- if settings.show_shipping_bar -%}
+            <div class="pb-6 not-has-[[data-shipping-bar]]:hidden" role="status">
+              {%- render 'shipping-bar' -%}
+            </div>
+          {%- endif -%}
           {%- render 'cart-line-item' for cart.items as item -%}
         </div>
         <div class="text-copy text-red-500 empty:hidden" id="cart-errors" role="alert"></div>

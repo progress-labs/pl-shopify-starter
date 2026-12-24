@@ -101,6 +101,8 @@
       "update": "Update",
       "checkout": "Check out",
       "note": "Order special instructions",
+      "free_shipping_remaining_html": "You're {{ amount }} away from free shipping",
+      "free_shipping_reached": "You've got free shipping",
       "cart_error": "There was an error while updating your cart. Please try again.",
       "cart_quantity_error_html": "You can only add {{ quantity }} of this item to your cart."
     },
