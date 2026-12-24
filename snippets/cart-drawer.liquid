@@ -41,6 +41,11 @@
         <p class="text-copy">{{ 'sections.cart.empty' | t }}</p>
       </div>
     {%- endif -%}
+    {%- if settings.show_shipping_bar -%}
+      <div class="px-6 pb-4 not-has-[[data-shipping-bar]]:hidden sm:px-8 md:px-12" role="status">
+        {%- render 'shipping-bar' -%}
+      </div>
+    {%- endif -%}
     <cart-drawer-items
       {% if cart == empty %}
         class="is-empty"
@@ -67,6 +72,9 @@
               </div>
             </cart-note>
           {% endif %}
+          {%- if settings.show_gift_message -%}
+            {%- render 'cart-gift-message', id: 'CartDrawer-GiftMessage' -%}
+          {%- endif -%}
         </div>
         <p id="CartDrawer-LineItemStatus" class="sr-only" aria-hidden="true" role="status">
           {{ 'accessibility.loading' | t }}

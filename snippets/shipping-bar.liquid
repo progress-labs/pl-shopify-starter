@@ -1,0 +1,52 @@
+{% doc %}
+  Renders how much more the shopper has to spend to get free shipping. Used by
+  the cart drawer (snippets/cart-drawer.liquid) and the cart page
+  (blocks/cart-products.liquid), inside the parts they re-render after each
+  cart update, so it needs no JavaScript.
+
+  It only displays the offer. The free shipping rate or discount itself is set
+  up in Shopify, which themes can't read.
+
+  Renders nothing when the bar is off, no amount applies to the shopper, or
+  nothing in the cart needs shipping.
+{% enddoc %}
+
+{%- liquid
+  assign threshold = 0
+  if settings.show_shipping_bar and cart.requires_shipping
+    # A market's own amount wins. Shopify returns a money metafield in the
+    # shopper's currency; append turns it into its value in cents.
+    assign market_threshold = localization.market.metafields.custom.free_shipping_threshold.value
+    if market_threshold != blank
+      assign threshold = market_threshold | append: '' | plus: 0
+    elsif settings.free_shipping_threshold != blank and cart.currency.iso_code == shop.currency
+      # A plain number has no currency, so it only applies to shoppers paying
+      # in the store's own.
+      assign threshold = settings.free_shipping_threshold | times: 100 | round
+    endif
+  endif
+-%}
+
+{%- if threshold > 0 -%}
+  {%- liquid
+    # After discounts, like the minimum on Shopify's free shipping discounts.
+    assign remaining = threshold | minus: cart.total_price
+    assign progress = cart.total_price | times: 100 | divided_by: threshold | at_most: 100
+  -%}
+  <div class="grid gap-2" data-shipping-bar>
+    <p class="text-copy">
+      {%- if remaining > 0 -%}
+        {%- assign amount = remaining | money -%}
+        {{ 'sections.cart.free_shipping_remaining_html' | t: amount: amount }}
+      {%- else -%}
+        {{ 'sections.cart.free_shipping_reached' | t }}
+      {%- endif -%}
+    </p>
+    <div class="h-1.5 overflow-hidden rounded-full bg-primary/10" aria-hidden="true">
+      <div
+        class="h-full w-(--shipping-progress) rounded-full bg-primary"
+        style="--shipping-progress: {{ progress }}%"
+      ></div>
+    </div>
+  </div>
+{%- endif -%}

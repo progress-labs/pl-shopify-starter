@@ -227,6 +227,37 @@ describe('cart events', () => {
     await expect(event.promise).resolves.toEqual({ cart: { fromAjax: cart } })
   })
 
+  it('mirrors a cart attributes change as shopify:cart:attributes-update', async () => {
+    document.body.innerHTML = '<cart-gift-message></cart-gift-message>'
+    const received = nextEvent('shopify:cart:attributes-update')
+    const attributes = { 'Gift message': 'Happy birthday' }
+
+    dispatchCartEvent('attributes-updating', { attributes })
+    const event = await received
+    expect(event).toMatchObject({
+      attributes: [{ key: 'Gift message', value: 'Happy birthday' }],
+      context: 'cart'
+    })
+    expect(event.target).toBe(document.querySelector('cart-gift-message'))
+
+    const cart = { attributes }
+    dispatchCartEvent('attributes-updated', { attributes, cart })
+    await expect(event.promise).resolves.toEqual({ cart: { fromAjax: cart } })
+  })
+
+  it('rejects the attributes event when saving fails', async () => {
+    const received = nextEvent('shopify:cart:attributes-update')
+    dispatchCartEvent('attributes-updating', { attributes: { a: 'b' } })
+    const event = await received
+
+    dispatchCartEvent('error', {
+      error: new Error('Network error'),
+      action: 'attributes-update'
+    })
+
+    await expect(event.promise).rejects.toThrow('Network error')
+  })
+
   it('stops mirroring once unsubscribed', async () => {
     stop()
     const listener = vi.fn()

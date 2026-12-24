@@ -77,6 +77,17 @@ declare module 'https://cdn.shopify.com/storefront/standard-events.js' {
     })
   }
 
+  export class CartAttributesUpdateEvent extends Event {
+    static createPromise(): Deferred<CartMutationResult>
+    static createCartFromAjaxResponse(cart: unknown): StandardEventCart
+    constructor(init: {
+      context: CartContext
+      attributes: Array<{ key: string; value: string }>
+      promise: Promise<CartMutationResult>
+      detail?: Record<string, unknown>
+    })
+  }
+
   export class CartErrorEvent extends Event {
     constructor(init: {
       error: string

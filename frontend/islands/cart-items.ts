@@ -50,7 +50,12 @@ export default class CartItems extends window.HTMLElement {
       this.onChange(event)
     }, 300)
 
-    this.addEventListener('change', this.debouncedOnChange)
+    // The cart form also holds the note and gift message, which save themselves.
+    this.addEventListener('change', (event) => {
+      if ((event.target as HTMLInputElement).name === 'updates[]') {
+        this.debouncedOnChange(event)
+      }
+    })
   }
 
   /** Overridden by CartDrawerItems — ids differ per context. */
