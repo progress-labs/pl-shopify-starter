@@ -1,27 +1,38 @@
 {%- comment -%}
-  Renders a muted, looping background-style video inside the <video-player>
-  island, with a pause control that is always shown (WCAG 2.2.2: moving
-  content that lasts over five seconds needs a way to stop it).
+  Renders a Shopify-hosted video inside the <video-player> island, behind a
+  picture. The picture is what loads with the page, in a size that fits the
+  screen and lazily unless index is 0. It's hidden once the video has a frame
+  to show. The <video> has preload="none", so none of the file downloads
+  before it plays.
 
-  The <video> has no autoplay attribute: the island starts playback when it
-  hydrates (client:visible, so near the viewport) and leaves the video paused
-  when the visitor prefers reduced motion. Until then the poster shows, and
-  preload="none" keeps the file from downloading early when there is one.
+  playback decides when that is:
+  - 'auto' (default): when the island hydrates (client:visible, so near the
+    viewport). Muted and looping, with a pause control that is always shown
+    (WCAG 2.2.2: moving content that lasts over five seconds needs a way to
+    stop it). Stays on the picture when the visitor prefers reduced motion.
+  - 'click': when the visitor presses play. Plays once, with sound, then
+    returns to the picture.
 
   Accepts:
   - video {Object} Shopify video object (required)
-  - poster {Object} Image used as the poster frame (optional)
-  - poster_width {Number} Poster width in px (optional, default 1500, max 1920)
-  - class {String} Classes for the <video-player> element (optional)
+  - playback {String} 'auto' or 'click' (optional, default 'auto')
+  - poster {Object} Picture shown until the video plays (optional, default is the video's own preview image)
+  - index {Number} section.index0; 0 loads the picture first, anything else lazily (optional)
+  - sizes {String} The picture's `sizes` attribute (optional, default '100vw')
+  - class {String} Classes for the <video-player> element; it must be positioned (required)
   - video_class {String} Classes for the <video> element (optional)
   - aspect_ratio {Boolean} Set the video's own aspect ratio inline (optional, default true)
   - controls_class {String} Classes for the controls wrapper (optional)
-  - mute {Boolean} Show the mute button as well as play/pause (optional, default true)
+  - mute {Boolean} Show the mute button as well as play/pause (optional, default true; always shown with 'click')
+  - start_button {Boolean} With 'click', cover the picture with a large play button (optional, default true). Turn it off where text sits on top of the picture; the small play button starts the video instead
 
   Usage:
   {% render 'video-player',
     video: section.settings.video,
+    playback: section.settings.video_playback,
     poster: section.settings.image,
+    index: section.index0,
+    sizes: '(min-width: 768px) 50vw, 100vw',
     class: 'relative block',
     video_class: 'block w-full object-cover',
     controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3'
@@ -29,9 +40,19 @@
 {%- endcomment -%}
 
 {%- liquid
-  assign poster_width = poster_width | default: 1500 | at_most: 1920
+  assign picture = poster | default: video.preview_image
+  assign picture_sizes = sizes | default: '100vw'
+
+  assign autoplay = true
+  if playback == 'click'
+    assign autoplay = false
+  endif
+  assign show_start = false
+  if autoplay == false and start_button != false
+    assign show_start = true
+  endif
   assign show_mute = true
-  if mute == false
+  if mute == false and autoplay
     assign show_mute = false
   endif
   assign set_aspect_ratio = true
@@ -45,29 +66,50 @@
   client:visible
   class="group {{ class }}"
   data-state="paused"
-  data-muted="true"
-  data-autoplay
+  data-started="false"
+  data-muted="{{ autoplay }}"
+  {% if autoplay %}
+    data-autoplay
+  {% endif %}
 >
   <video
     class="{{ video_class }}"
     {% if set_aspect_ratio %}
       style="aspect-ratio: {{ video.aspect_ratio }};"
     {% endif %}
-    muted
-    loop
-    playsinline
-    {% if poster != blank %}
-      poster="{{ poster | image_url: width: poster_width }}"
-      preload="none"
-    {% else %}
-      preload="metadata"
+    {% if autoplay %}
+      muted
+      loop
     {% endif %}
+    playsinline
+    preload="none"
   >
     {%- for source in video.sources -%}
       <source src="{{ source.url }}" type="{{ source.mime_type }}">
     {%- endfor -%}
   </video>
-  <div class="{{ controls_class }}">
+  {%- if picture != blank -%}
+    {%- render 'responsive-image',
+      image: picture,
+      sizes: picture_sizes,
+      index: index,
+      widths: '375, 550, 750, 1100, 1500, 1920',
+      class: 'pointer-events-none absolute inset-0 size-full object-cover group-data-[started=true]:invisible'
+    -%}
+  {%- endif -%}
+  {%- if show_start -%}
+    <button
+      type="button"
+      data-start
+      class="group/start absolute inset-0 flex size-full cursor-pointer items-center justify-center group-data-[started=true]:hidden focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+      aria-label="{{ 'accessibility.video.play' | t }}"
+    >
+      <span class="flex size-16 items-center justify-center rounded-full bg-black/60 text-white transition group-hover/start:bg-black/80 motion-safe:group-data-loading:animate-pulse">
+        {%- render 'icon', name: 'play' -%}
+      </span>
+    </button>
+  {%- endif -%}
+  <div class="{{ controls_class }}{% if show_start %} group-data-[started=false]:hidden{% endif %}">
     <button
       type="button"
       data-play
@@ -84,7 +126,7 @@
         type="button"
         data-mute
         class="{{ button_class }}"
-        aria-label="{{ 'accessibility.video.unmute' | t }}"
+        aria-label="{% if autoplay %}{{ 'accessibility.video.unmute' | t }}{% else %}{{ 'accessibility.video.mute' | t }}{% endif %}"
         data-label-mute="{{ 'accessibility.video.mute' | t }}"
         data-label-unmute="{{ 'accessibility.video.unmute' | t }}"
       >

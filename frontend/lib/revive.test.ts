@@ -296,6 +296,36 @@ describe('revive: directives', () => {
     expect(load).toHaveBeenCalledTimes(1)
   })
 
+  it('client:interaction waits for the shopper to reach the element', async () => {
+    document.body.innerHTML =
+      '<my-island client:interaction><input></my-island><button></button>'
+    const load = loaderFn()
+
+    revive({ '/frontend/islands/my-island.ts': load })
+    document
+      .querySelector('button')!
+      .dispatchEvent(new Event('pointerover', { bubbles: true }))
+    await flush()
+    expect(load).not.toHaveBeenCalled()
+
+    document
+      .querySelector('input')!
+      .dispatchEvent(new Event('focusin', { bubbles: true }))
+    await flush()
+    expect(load).toHaveBeenCalledTimes(1)
+  })
+
+  it('client:interaction hydrates at once when focus is already inside', async () => {
+    document.body.innerHTML =
+      '<my-island client:interaction><input></my-island>'
+    document.querySelector('input')!.focus()
+    const load = loaderFn()
+
+    revive({ '/frontend/islands/my-island.ts': load })
+    await flush()
+    expect(load).toHaveBeenCalledTimes(1)
+  })
+
   it('applies combined directives in order (visible, then media)', async () => {
     document.body.innerHTML =
       '<my-island client:visible client:media="(hover: hover)"></my-island>'

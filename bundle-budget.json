@@ -31,5 +31,67 @@
       "maxKb": 2,
       "why": "Each island and shared chunk; split anything bigger"
     }
+  ],
+  "$commentPages": "Total JavaScript a kind of page downloads: these manifest entries plus every chunk they import statically. Islands that load on first use (the cart drawer, search) only count in the last group.",
+  "pages": [
+    {
+      "name": "every page",
+      "entries": [
+        "frontend/entrypoints/theme.ts",
+        "frontend/lib/standard-events.ts",
+        "frontend/islands/header-drawer.ts",
+        "frontend/islands/newsletter-form.ts"
+      ],
+      "maxKb": 25
+    },
+    {
+      "name": "product",
+      "entries": [
+        "frontend/entrypoints/theme.ts",
+        "frontend/lib/standard-events.ts",
+        "frontend/islands/header-drawer.ts",
+        "frontend/islands/newsletter-form.ts",
+        "frontend/islands/product-form.ts",
+        "frontend/islands/variant-radios.ts",
+        "frontend/islands/selling-plan-picker.ts",
+        "frontend/islands/quantity-input.ts",
+        "frontend/islands/product-recommendations.ts",
+        "frontend/islands/video-player.ts"
+      ],
+      "maxKb": 25
+    },
+    {
+      "name": "collection and search",
+      "entries": [
+        "frontend/entrypoints/theme.ts",
+        "frontend/lib/standard-events.ts",
+        "frontend/islands/header-drawer.ts",
+        "frontend/islands/newsletter-form.ts",
+        "frontend/islands/facet-filters.ts"
+      ],
+      "maxKb": 25
+    },
+    {
+      "name": "every page, after opening the cart and search",
+      "entries": [
+        "frontend/entrypoints/theme.ts",
+        "frontend/lib/standard-events.ts",
+        "frontend/islands/cart-drawer.ts",
+        "frontend/islands/cart-drawer-items.ts",
+        "frontend/islands/cart-note.ts",
+        "frontend/islands/header-drawer.ts",
+        "frontend/islands/newsletter-form.ts",
+        "frontend/islands/predictive-search.ts",
+        "frontend/islands/quantity-input.ts",
+        "frontend/islands/cart-remove-button.ts"
+      ],
+      "maxKb": 25
+    }
+  ],
+  "$commentIsolated": "Heavy modules that only load behind a setting or consent. No other module may import them statically, not even through a shared chunk.",
+  "isolated": [
+    "frontend/lib/dialkit-panel.ts",
+    "frontend/lib/sentry.ts",
+    "frontend/lib/sentry-replay.ts"
   ]
 }

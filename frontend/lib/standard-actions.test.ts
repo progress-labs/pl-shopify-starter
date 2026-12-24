@@ -9,6 +9,7 @@ import {
   cartSectionTargets,
   configureStandardActions,
   openCart,
+  refreshCartOnReturn,
   refreshCartSections
 } from '@/lib/standard-actions'
 
@@ -102,31 +103,46 @@ describe('refreshCartSections', () => {
   })
 })
 
-describe('openCart', () => {
-  it('opens the cart drawer once its island is defined', async () => {
-    document.body.innerHTML = '<cart-drawer></cart-drawer>'
-    const open = vi.fn()
-    if (!window.customElements.get('cart-drawer')) {
-      window.customElements.define(
-        'cart-drawer',
-        class extends HTMLElement {
-          open() {
-            open()
-          }
-        }
-      )
-    }
-    // The element was parsed before definition; upgrade it.
-    window.customElements.upgrade(document.body)
-    ;(
-      document.querySelector('cart-drawer') as unknown as { open: () => void }
-    ).open = open
+describe('refreshCartOnReturn', () => {
+  it('refreshes only when the page comes back from memory', async () => {
+    document.body.innerHTML = `${DRAWER_PAGE}<button name="checkout" disabled></button>`
+    document.querySelector('cart-drawer')!.classList.add('is-empty')
+    sectionsResponse({
+      'cart-drawer':
+        '<cart-drawer><dialog id="CartDrawer">new drawer</dialog></cart-drawer>',
+      'cart-icon-bubble': '<div class="shopify-section">2</div>'
+    })
+    refreshCartOnReturn()
 
-    await openCart()
-    expect(open).toHaveBeenCalled()
+    const show = (persisted: boolean) =>
+      window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted }))
+    show(false)
+    expect(globalThis.fetch).not.toHaveBeenCalled()
+
+    show(true)
+    await vi.waitFor(() =>
+      expect(document.getElementById('cart-icon-bubble')!.innerHTML).toBe('2')
+    )
+    expect(document.querySelector('cart-drawer')!.classList).not.toContain(
+      'is-empty'
+    )
+    expect(document.querySelector('button')!.disabled).toBe(false)
+  })
+})
+
+describe('openCart', () => {
+  it('opens the cart drawer without waiting for its island', () => {
+    document.body.innerHTML =
+      '<cart-drawer><dialog id="CartDrawer"></dialog></cart-drawer>'
+    const dialog = document.querySelector('dialog')!
+    const showModal = vi.fn()
+    dialog.showModal = showModal
+
+    void openCart()
+    expect(showModal).toHaveBeenCalled()
   })
 
-  it('goes to the cart page when there is no drawer', async () => {
+  it('goes to the cart page when there is no drawer', () => {
     const assign = vi.fn()
     const original = window.location
     Object.defineProperty(window, 'location', {
@@ -134,7 +150,7 @@ describe('openCart', () => {
       configurable: true
     })
 
-    await openCart()
+    void openCart()
     expect(assign).toHaveBeenCalledWith('/cart')
 
     Object.defineProperty(window, 'location', {

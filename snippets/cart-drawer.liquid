@@ -8,7 +8,7 @@
   {% if cart == empty %}
     class="is-empty"
   {% endif %}
-  client:idle
+  client:interaction
 >
   <dialog
     id="CartDrawer"
@@ -45,7 +45,7 @@
       {% if cart == empty %}
         class="is-empty"
       {% endif %}
-      client:idle
+      client:visible
     >
       <form action="{{ routes.cart_url }}" id="CartDrawer-Form" method="post">
         <div
@@ -55,7 +55,7 @@
           {%- render 'cart-line-item' for cart.items as item, drawer: true -%}
           <div class="empty:hidden" id="CartDrawer-CartErrors" role="alert"></div>
           {% if settings.show_cart_note %}
-            <cart-note client:idle>
+            <cart-note client:visible>
               <div class="grid gap-2 [.is-empty_&]:hidden">
                 <label class="text-copy text-primary" for="Note">{{ 'sections.cart.note' | t }}</label>
                 <textarea

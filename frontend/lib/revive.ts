@@ -9,6 +9,9 @@
  * - `client:media="(query)"` — hydrate when the media query matches
  * - `client:idle` — hydrate when the main thread is idle (requestIdleCallback)
  *
+ * - `client:interaction` — hydrate when the shopper points at, focuses or
+ *   touches the element
+ *
  * If no directive is present the island hydrates immediately on discovery.
  *
  * Discovery is synchronous and independent of hydration: a parent island
@@ -27,6 +30,9 @@ const IDLE_TIMEOUT_MS = 1500
  *  so module fetch + upgrade happen off-screen instead of in front of the
  *  shopper. */
 const VISIBLE_ROOT_MARGIN = '200px 0px'
+
+/** Signs that the shopper is about to use an island. */
+const INTENT_EVENTS = ['pointerover', 'focusin', 'touchstart']
 
 interface NetworkInformationLike {
   saveData?: boolean
@@ -58,7 +64,7 @@ function prefetchOnIntent(node: Element, loader: () => Promise<unknown>) {
     })
   }
 
-  for (const event of ['pointerover', 'focusin', 'touchstart']) {
+  for (const event of INTENT_EVENTS) {
     node.addEventListener(event, start, {
       passive: true,
       signal: controller.signal
@@ -127,6 +133,31 @@ function idle(): Promise<void> {
 }
 
 /**
+ * Resolves when the shopper points at, focuses or touches the element, or at
+ * once if focus is already inside it. The island must not depend on the event
+ * that woke it, which has passed by the time its module arrives.
+ * @param options
+ * @param options.element - Element to listen on
+ */
+function interaction({ element }: { element: Element }): Promise<void> {
+  if (element.contains(document.activeElement)) return Promise.resolve()
+
+  return new Promise(function (resolve) {
+    const controller = new AbortController()
+    for (const event of INTENT_EVENTS) {
+      element.addEventListener(
+        event,
+        () => {
+          controller.abort()
+          resolve()
+        },
+        { passive: true, signal: controller.signal }
+      )
+    }
+  })
+}
+
+/**
  * Eagerly resolved map of island modules produced by Vite's `import.meta.glob`.
  * Keys are paths like `/frontend/islands/product-form.ts`; values are
  * dynamic import functions `() => Promise<Module>`. `*.test.ts` files are
@@ -176,6 +207,10 @@ export function revive(islands: Record<string, () => Promise<unknown>>) {
 
     if (node.hasAttribute('client:idle')) {
       await idle()
+    }
+
+    if (node.hasAttribute('client:interaction')) {
+      await interaction({ element: node })
     }
 
     try {

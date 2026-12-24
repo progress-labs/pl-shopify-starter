@@ -5,7 +5,6 @@
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="">
-    <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
     <link rel="canonical" href="{{ canonical_url }}">
 
     {%- render 'favicon' -%}
@@ -89,14 +88,12 @@
 
       # Warm the module fetches for islands that gate revenue on this page —
       # without these hints every island chunk waits for its hydration
-      # directive before the browser even starts downloading it.
+      # directive before the browser even starts downloading it. Preload only
+      # what shoppers use first: each preload competes with the main picture.
+      # The cart drawer is left out because it loads on first use.
       if request.page_type == 'product'
         render 'island-preload', island: 'product-form'
         render 'island-preload', island: 'variant-radios'
-      endif
-      if settings.cart_type == 'drawer'
-        render 'island-preload', island: 'cart-drawer'
-        render 'island-preload', island: 'cart-drawer-items'
       endif
     -%}
 
@@ -122,6 +119,7 @@
       navigation. "moderate" eagerness bounds the bandwidth cost to links
       the shopper signals interest in. Unsupported browsers ignore the
       block. Never speculate on cart/checkout/account (state-changing pages).
+      sections/main-collection.liquid also prefetches its first products.
     {% endcomment %}
     <script type="speculationrules">
       {

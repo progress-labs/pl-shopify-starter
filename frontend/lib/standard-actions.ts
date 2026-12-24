@@ -17,6 +17,7 @@
  *
  * https://shopify.dev/docs/api/storefront-events-and-actions/actions/configure
  */
+import { openCartDrawer } from '@/lib/cart-drawer-loader'
 import { announce } from '@/lib/cart-live-region'
 import { captureException } from '@/lib/error-tracking'
 
@@ -108,6 +109,8 @@ export function cartSectionTargets(): CartSectionTarget[] {
 /**
  * Fetches the cart sections on this page and swaps them in. Islands inside
  * them hydrate again through revive's MutationObserver.
+ * @param totalQuantity - Items in the cart, when known; otherwise the fresh
+ *   HTML says whether it's empty
  */
 export async function refreshCartSections(
   totalQuantity?: number
@@ -125,38 +128,52 @@ export async function refreshCartSections(
   if (!response.ok) throw new Error(`HTTP ${response.status}`)
   const sections = (await response.json()) as Record<string, string | null>
 
+  let isEmpty = totalQuantity === 0
   for (const target of targets) {
     const html = sections[target.section]
     const container = document.getElementById(target.container)
     if (!html || !container) continue
-    const fresh = new window.DOMParser()
-      .parseFromString(html, 'text/html')
-      .querySelector(target.selector)
+    const doc = new window.DOMParser().parseFromString(html, 'text/html')
+    if (totalQuantity === undefined && doc.querySelector('.is-empty'))
+      isEmpty = true
+    const fresh = doc.querySelector(target.selector)
     if (!fresh) continue
     const destination =
       container.querySelector<HTMLElement>(target.selector) ?? container
     destination.innerHTML = fresh.innerHTML
   }
 
-  if (typeof totalQuantity === 'number') {
-    const isEmpty = totalQuantity === 0
-    document
-      .querySelectorAll('cart-items, cart-drawer-items, cart-drawer')
-      .forEach((element) => element.classList.toggle('is-empty', isEmpty))
-  }
+  document
+    .querySelectorAll('cart-items, cart-drawer-items, cart-drawer')
+    .forEach((element) => element.classList.toggle('is-empty', isEmpty))
+  document
+    .querySelectorAll<HTMLButtonElement>('button[name="checkout"]')
+    .forEach((button) => (button.disabled = isEmpty))
+}
+
+/**
+ * The browser can bring a page back from memory (the back/forward cache)
+ * exactly as the shopper left it, with the cart as it was then. Catch up when
+ * that happens. Normal page loads already render the current cart.
+ */
+export function refreshCartOnReturn() {
+  window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return
+    refreshCartSections().catch((error) =>
+      captureException(error, { tags: { module: 'cart-refresh' } })
+    )
+  })
 }
 
 /** Opens the cart drawer, or goes to the cart page when there isn't one. */
-export async function openCart(): Promise<void> {
-  if (document.querySelector('cart-drawer')) {
-    // The drawer island is a lazy chunk; wait for it to define itself.
-    await window.customElements.whenDefined('cart-drawer')
-    document.querySelector('cart-drawer')?.open()
-    return
-  }
-  if (window.location.pathname !== window.routes.cart_url) {
+export function openCart(): Promise<void> {
+  if (
+    !openCartDrawer() &&
+    window.location.pathname !== window.routes.cart_url
+  ) {
     window.location.assign(window.routes.cart_url)
   }
+  return Promise.resolve()
 }
 
 function eventTarget(meta: UpdateCartEventTargetMeta): EventTarget | null {

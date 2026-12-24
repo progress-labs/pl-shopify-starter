@@ -5,6 +5,11 @@
  *
  * Every JS and CSS file in the Vite manifest must match a rule: a new kind
  * of chunk needs a deliberate budget, not a free pass.
+ *
+ * File sizes alone miss a chunk that is small but imports a huge one, so it
+ * also follows the manifest's static imports: `pages` caps the total
+ * JavaScript a kind of page downloads, and `isolated` lists heavy modules
+ * nothing else may import statically.
  */
 import { readFileSync } from 'node:fs'
 import { gzipSync } from 'node:zlib'
@@ -46,13 +51,72 @@ export function checkBudgets(sizes, budgets) {
   })
 }
 
+/**
+ * The manifest keys downloaded with `keys`: themselves and everything they
+ * import statically. Dynamic imports load on demand, so they don't count.
+ */
+export function staticGraph(manifest, keys) {
+  const seen = new Set()
+  const queue = [...keys]
+  while (queue.length > 0) {
+    const key = queue.pop()
+    if (seen.has(key)) continue
+    seen.add(key)
+    queue.push(...(manifest[key]?.imports ?? []))
+  }
+  return seen
+}
+
+/**
+ * Total JavaScript each page downloads, against its limit. `missing` holds
+ * entries the manifest doesn't have, such as a renamed island: the total
+ * would be wrong without them, so they fail the page.
+ *
+ * @param {object} manifest
+ * @param {Map<string, number>} bytesByFile gzipped sizes
+ * @param {{ name: string, entries: string[], maxKb: number }[]} pages
+ */
+export function checkPages(manifest, bytesByFile, pages) {
+  return pages.map(({ name, entries, maxKb }) => {
+    const missing = entries.filter((key) => !manifest[key])
+    const files = new Set(
+      [...staticGraph(manifest, entries)]
+        .map((key) => manifest[key]?.file)
+        .filter((file) => file?.endsWith('.js'))
+    )
+    const bytes = [...files].reduce(
+      (total, file) => total + (bytesByFile.get(file) ?? 0),
+      0
+    )
+    const ok = missing.length === 0 && bytes <= maxKb * 1024
+    return { name, bytes, maxKb, missing, ok }
+  })
+}
+
+/**
+ * Modules that import an isolated one statically, directly or through other
+ * chunks. Isolated modules may import each other.
+ *
+ * @returns {{ from: string, to: string }[]}
+ */
+export function findIsolationLeaks(manifest, isolated) {
+  return Object.keys(manifest)
+    .filter((key) => !isolated.includes(key))
+    .flatMap((from) => {
+      const graph = staticGraph(manifest, [from])
+      return isolated.filter((to) => graph.has(to)).map((to) => ({ from, to }))
+    })
+}
+
 const kb = (bytes) => (bytes / 1024).toFixed(1)
 
 function main() {
   const manifest = JSON.parse(
     readFileSync('assets/.vite/manifest.json', 'utf8')
   )
-  const { budgets } = JSON.parse(readFileSync('bundle-budget.json', 'utf8'))
+  const { budgets, pages, isolated } = JSON.parse(
+    readFileSync('bundle-budget.json', 'utf8')
+  )
 
   const sizes = filesFromManifest(manifest).map((file) => ({
     file,
@@ -69,11 +133,37 @@ function main() {
     )
   }
 
-  const failures = results.filter((r) => !r.ok)
-  if (failures.length > 0) {
-    console.error(
-      `\n${failures.length} asset(s) over budget or without a rule in bundle-budget.json.`
+  console.log('\nTotal JavaScript per page:')
+  const bytesByFile = new Map(sizes.map(({ file, bytes }) => [file, bytes]))
+  const pageResults = checkPages(manifest, bytesByFile, pages)
+  for (const { name, bytes, maxKb, missing, ok } of pageResults) {
+    console.log(
+      `${ok ? 'ok  ' : 'FAIL'} ${name.padEnd(width)} ${kb(bytes).padStart(6)} KB / ${maxKb} KB`
     )
+    for (const key of missing) console.log(`     not in the build: ${key}`)
+  }
+
+  const errors = []
+  const overBudget = results.filter((r) => !r.ok).length
+  if (overBudget > 0) {
+    errors.push(
+      `${overBudget} asset(s) over budget or without a rule in bundle-budget.json.`
+    )
+  }
+  const badPages = pageResults.filter((r) => !r.ok).length
+  if (badPages > 0) {
+    errors.push(
+      `${badPages} page(s) over their total, or listing an entry that isn't in the build.`
+    )
+  }
+  for (const { from, to } of findIsolationLeaks(manifest, isolated)) {
+    errors.push(
+      `${from} downloads ${to}, which must only load on demand. Check for a static import, or a module that is imported both statically and with import().`
+    )
+  }
+
+  if (errors.length > 0) {
+    console.error(`\n${errors.join('\n')}`)
     process.exit(1)
   }
   console.log(`\nOK: ${results.length} assets within budget (gzipped).`)

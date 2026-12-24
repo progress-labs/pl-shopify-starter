@@ -70,6 +70,16 @@ describe('predictive-search', () => {
     vi.clearAllMocks()
   })
 
+  it('searches for text typed before the island loaded', async () => {
+    const { el, input } = mount()
+    input.value = 'red'
+    // Connecting again stands in for a late upgrade.
+    document.body.append(el)
+    await vi.advanceTimersByTimeAsync(300)
+    expect(fetch).toHaveBeenCalledTimes(1)
+    expect(fetch.mock.calls[0][0]).toContain('q=red')
+  })
+
   it('fetches suggestions after a pause in typing and opens the list', async () => {
     const { input, panel, el } = mount()
     type(input, 'r')

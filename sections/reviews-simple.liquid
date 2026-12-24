@@ -15,6 +15,7 @@
   | description                | textarea     | No       |
   | image                      | image_picker | No       |
   | video                      | video        | No       |
+  | video_playback             | select       | No       |
   | primary_button_label       | text         | No       |
   | primary_button_link        | url          | No       |
   | primary_button_tone        | select       | No       |
@@ -52,8 +53,10 @@
         {%- if section.settings.video != blank -%}
           {%- render 'video-player',
             video: section.settings.video,
+            playback: section.settings.video_playback,
             poster: section.settings.image,
-            poster_width: 1200,
+            index: section.index0,
+            sizes: '(min-width: 768px) 50vw, 100vw',
             class: 'relative block',
             video_class: 'block w-full object-cover',
             controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3 backdrop-blur-sm'
@@ -201,7 +204,25 @@
       "type": "video",
       "id": "video",
       "label": "Video",
-      "info": "When set, the video replaces the image. Plays muted on a loop, with a pause button. It stays paused for visitors who turn on reduced motion. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
+      "info": "When set, the video replaces the image, which shows until the video plays. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast."
+    },
+    {
+      "type": "select",
+      "id": "video_playback",
+      "label": "Playback",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Play automatically"
+        },
+        {
+          "value": "click",
+          "label": "Play on click"
+        }
+      ],
+      "default": "auto",
+      "info": "Play automatically suits short, silent clips: it plays muted on a loop, with a pause button, and stays paused for visitors who turn on reduced motion. Play on click shows the picture first and doesn't download the video until someone presses play. It then plays once, with sound.",
+      "visible_if": "{{ section.settings.video != blank }}"
     },
     {
       "type": "header",
