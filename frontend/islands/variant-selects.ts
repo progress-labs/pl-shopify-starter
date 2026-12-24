@@ -16,7 +16,7 @@
  */
 import { must } from '@/lib/dom'
 import { captureException } from '@/lib/error-tracking'
-import { dispatchProductSelect } from '@/lib/standard-events'
+import type { ProductSelection } from '@/lib/standard-events'
 
 interface VariantData {
   id: number
@@ -72,7 +72,7 @@ export default class VariantSelects extends window.HTMLElement {
       value: this.options[index]
     }))
     const variant = this.currentVariant
-    dispatchProductSelect(this, {
+    const selection: ProductSelection = {
       product: {
         id: `gid://shopify/Product/${productId}`,
         title: productTitle ?? '',
@@ -91,6 +91,10 @@ export default class VariantSelects extends window.HTMLElement {
             selectedOptions
           }
         : null
+    }
+    // import() rather than a static import: see entrypoints/theme.ts
+    void import('@/lib/standard-events').then((m) => {
+      m.dispatchProductSelect(this, selection)
     })
   }
 

@@ -89,11 +89,12 @@ It never overwrites existing files. Add the section to a template, or add it in 
 
 The following hydration strategies are available (borrowed from [Astro](https://docs.astro.build/en/concepts/islands/)).
 
-| Directive        | Description                                                                                                                                       |
-| :--------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `client:idle`    | Hydrate the component as soon as the main thread is [free](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback)           |
-| `client:visible` | Hydrates the component as soon as the element [enters the viewport](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)   |
-| `client:media`   | Hydrates the component as soon as the browser [matches the given media query](https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia) |
+| Directive            | Description                                                                                                                                       |
+| :------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `client:idle`        | Hydrate the component as soon as the main thread is [free](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback)           |
+| `client:interaction` | Hydrate the component on the first hover, focus or touch inside it                                                                                |
+| `client:visible`     | Hydrates the component as soon as the element [enters the viewport](https://developer.mozilla.org/en-US/docs/Web/API/Intersection_Observer_API)   |
+| `client:media`       | Hydrates the component as soon as the browser [matches the given media query](https://developer.mozilla.org/en-US/docs/Web/API/Window/matchMedia) |
 
 Usage:
 
