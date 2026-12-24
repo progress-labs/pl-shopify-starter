@@ -26,7 +26,7 @@
     {%- if cart.cart_level_discount_applications.size > 0 -%}
       <ul role="list" aria-label="{{ 'customer.order.discount' | t }}">
         {%- for discount in cart.cart_level_discount_applications -%}
-          <li class="flex items-center gap-2 text-primary/50">
+          <li class="flex items-center gap-2 text-primary/70">
             {%- render 'icon', name: 'discount', class: 'h-3 w-3' -%}
             {{ discount.title }}
             (-{{ discount.total_allocated_amount | money }})
