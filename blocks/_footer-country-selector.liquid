@@ -26,7 +26,7 @@
     {%- form 'localization' -%}
       <button
         type="button"
-        class="dropdown-trigger flex w-full items-center justify-between rounded border border-white px-4 py-3"
+        class="dropdown-trigger flex w-full items-center justify-between rounded border border-primary/60 px-4 py-3"
         popovertarget="{{ list_id }}"
         style="anchor-name: --{{ list_id }}"
         {% if block.settings.heading != blank %}
@@ -39,7 +39,7 @@
       </button>
       <div
         id="{{ list_id }}"
-        class="anchored-popover anchored-popover-match-width max-h-48 overflow-y-auto rounded border border-white bg-contrast p-2"
+        class="anchored-popover anchored-popover-match-width max-h-48 overflow-y-auto rounded border border-primary/60 bg-contrast p-2"
         style="position-anchor: --{{ list_id }}"
         popover
       >

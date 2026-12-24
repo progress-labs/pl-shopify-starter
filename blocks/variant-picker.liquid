@@ -49,7 +49,7 @@
                 {% endif %}
               >
               <label
-                class="cursor-pointer py-1 leading-none transition-all duration-200 peer-checked:border-b-[1.5px] peer-checked:border-primary/50"
+                class="cursor-pointer py-1 leading-none transition-all duration-200 peer-checked:border-b-[1.5px] peer-checked:border-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-current"
                 for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
               >
                 {{ value }}
@@ -86,7 +86,7 @@
           <div class="relative">
             <select
               id="Option-{{ section.id }}-{{ forloop.index0 }}"
-              class="block w-full appearance-none rounded border border-white bg-transparent bg-none px-4 py-3"
+              class="block w-full appearance-none rounded border border-primary/60 bg-transparent bg-none px-4 py-3"
               name="options[{{ option.name | escape }}]"
               form="{{ product_form_id }}"
             >
@@ -124,7 +124,7 @@
       <select
         name="id"
         id="Variants-{{ section.id }}"
-        class="block w-full appearance-none rounded border border-white bg-transparent bg-none px-4 py-3"
+        class="block w-full appearance-none rounded border border-primary/60 bg-transparent bg-none px-4 py-3"
         form="{{ product_form_id }}"
       >
         {%- for variant in product.variants -%}

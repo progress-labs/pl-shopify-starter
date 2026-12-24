@@ -4,6 +4,11 @@
   is checked for contrast (see readable-text-color), so the Light, Dark, Muted
   and Accent options in section settings always produce readable text.
 
+  --color-error is the first red in the list below that reaches WCAG AA
+  (4.5:1) on the page background, from deepest to lightest. No single red
+  passes on both light and dark pages. Where none does, it falls back to
+  black or white: every error also has a text message.
+
   Render once in the <head> of each layout.
 {%- enddoc -%}
 
@@ -20,6 +25,23 @@
   {%- render 'readable-text-color', background: settings.colors_accent, preferred: settings.colors_contrast -%}
 {%- endcapture -%}
 
+{%- liquid
+  assign error_reds = '#c10007,#ff6467,#ffa2a2' | split: ','
+  assign error_color = ''
+  for red in error_reds
+    assign red_ratio = settings.colors_contrast | color_contrast: red
+    if red_ratio >= 4.5
+      assign error_color = red
+      break
+    endif
+  endfor
+-%}
+{%- if error_color == blank -%}
+  {%- capture error_color -%}
+    {%- render 'readable-text-color', background: settings.colors_contrast, preferred: settings.colors_primary -%}
+  {%- endcapture -%}
+{%- endif -%}
+
 {% style %}
   :root {
     --color-primary: {{ settings.colors_primary }};
@@ -30,5 +52,6 @@
     --color-on-contrast: {{ on_contrast }};
     --color-on-muted: {{ on_muted }};
     --color-on-accent: {{ on_accent }};
+    --color-error: {{ error_color }};
   }
 {% endstyle %}

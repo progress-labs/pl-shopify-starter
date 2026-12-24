@@ -40,6 +40,7 @@
       assign focal_style = 'object-position: ' | append: image.presentation.focal_point | append: ';'
     endif
   -%}
+  {%- capture image_html -%}
   {{
     image
     | image_url: width: max_width
@@ -55,6 +56,15 @@
       widths: image_widths,
       alt: image.alt
   }}
+  {%- endcapture -%}
+  {%- comment -%}
+    image_tag prints no alt attribute when the alt text is blank, and screen
+    readers then read out the file name. An empty alt marks it decorative.
+  {%- endcomment -%}
+  {%- unless image_html contains ' alt=' -%}
+    {%- assign image_html = image_html | replace_first: '<img', '<img alt=""' -%}
+  {%- endunless -%}
+  {{ image_html }}
 {%- else -%}
   {%- assign placeholder_name = placeholder | default: 'image' -%}
   {%- assign placeholder_class = class | append: ' fill-primary/20' | strip -%}
