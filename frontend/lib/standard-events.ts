@@ -6,8 +6,8 @@
  * dispatches them from the theme:
  *
  * - `shopify:page:view` once per page, after a prerendered page is shown.
- * - `shopify:cart:lines-update`, `shopify:cart:note-update` and
- *   `shopify:cart:error`, mirrored from the theme's own cart events
+ * - `shopify:cart:lines-update`, `shopify:cart:note-update`,
+ *   `shopify:cart:attributes-update` and `shopify:cart:error`, mirrored from the theme's own cart events
  *   (lib/cart-events.ts), so islands keep using those.
  * - `shopify:product:select` from the variant pickers
  *   ({@link dispatchProductSelect}).
@@ -88,7 +88,7 @@ export function resetStandardEvents(): void {
 
 /**
  * An in-flight cart operation's standard event promise, keyed like the
- * requests in lib/cart-api.ts ('add', 'line:<n>', 'note'), so a request that
+ * requests in lib/cart-api.ts ('add', 'line:<n>', 'note', 'attributes'), so a request that
  * supersedes another also supersedes its event.
  */
 const pending = new Map<string, Promise<Deferred<CartMutationResult> | null>>()
@@ -241,13 +241,40 @@ export function initStandardCartEvents(): () => void {
       })
     ),
 
+    onCartEvent('attributes-updating', ({ attributes }) =>
+      begin('attributes', (lib) => {
+        const deferred = lib.CartAttributesUpdateEvent.createPromise()
+        const target = document.querySelector('cart-gift-message') ?? document
+        target.dispatchEvent(
+          new lib.CartAttributesUpdateEvent({
+            context: cartContext(),
+            attributes: Object.entries(attributes).map(([key, value]) => ({
+              key,
+              value
+            })),
+            promise: deferred.promise
+          })
+        )
+        return deferred
+      })
+    ),
+    onCartEvent('attributes-updated', ({ cart }) =>
+      settle('attributes', (lib, deferred) => {
+        deferred.resolve({
+          cart: lib.CartAttributesUpdateEvent.createCartFromAjaxResponse(cart)
+        })
+      })
+    ),
+
     onCartEvent('error', ({ error, action, failed, line }) => {
       const key =
         action === 'add'
           ? 'add'
           : action === 'note-update'
             ? 'note'
-            : lineKey(line)
+            : action === 'attributes-update'
+              ? 'attributes'
+              : lineKey(line)
       settle(key, async (lib, deferred) => {
         const message = typeof error === 'string' ? error : error.message
         if (failed || error instanceof Error) {

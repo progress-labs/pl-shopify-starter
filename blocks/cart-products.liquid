@@ -42,6 +42,9 @@
             </div>
           </cart-note>
         {% endif %}
+        {%- if settings.show_gift_message -%}
+          {%- render 'cart-gift-message', id: 'Cart-gift-message' -%}
+        {%- endif -%}
         {%- render 'cart-summary', subtotal_id: 'cart-subtotal' -%}
         <div class="grid gap-4 [&_#dynamic-checkout-cart:empty]:hidden">
           <noscript>

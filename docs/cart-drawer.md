@@ -11,7 +11,8 @@ cart-drawer                    # Main drawer container, handles open/close
 └── cart-drawer-items          # Manages cart line items and updates
     ├── quantity-input         # +/- buttons for quantity changes
     ├── cart-remove-button     # Remove item from cart
-    └── cart-note              # Optional order note textarea
+    ├── cart-note              # Optional order note textarea
+    └── cart-gift-message      # Optional gift message textarea
 ```
 
 ## File Structure
@@ -22,6 +23,7 @@ cart-drawer                    # Main drawer container, handles open/close
 | `sections/cart-drawer.liquid`            | Section wrapper (renders the snippet)         |
 | `frontend/lib/cart-events.ts`            | Global cart event helpers                     |
 | `frontend/lib/cart-api.ts`               | Handles `cart:add` events, adds items to cart |
+| `frontend/lib/cart-update.ts`            | Saves the note and cart attributes            |
 | `frontend/lib/cart-drawer-loader.ts`     | Opens the drawer, loads its islands           |
 | `frontend/islands/cart-drawer.ts`        | Drawer contents, backdrop click-to-close      |
 | `frontend/islands/cart-drawer-items.ts`  | Cart updates, extends `cart-items.ts`         |
@@ -29,6 +31,7 @@ cart-drawer                    # Main drawer container, handles open/close
 | `frontend/islands/quantity-input.ts`     | Quantity increment/decrement                  |
 | `frontend/islands/cart-remove-button.ts` | Item removal                                  |
 | `frontend/islands/cart-note.ts`          | Order note persistence                        |
+| `frontend/islands/cart-gift-message.ts`  | Gift message persistence                      |
 
 ## Component Relationships
 
@@ -81,6 +84,8 @@ Shared logic between drawer cart and full cart page. Located at `frontend/island
 
 **cart-note**: Persists note to `/cart/update.js` on textarea change, dispatches `cart:note-updated` event.
 
+**cart-gift-message**: Saves the gift message as a cart attribute through `/cart/update.js` when the shopper leaves the field, dispatches `cart:attributes-updated` event.
+
 ## Data Flow
 
 ### Adding a Product (product-form.ts)
@@ -110,12 +115,13 @@ The browser can restore a page from memory when the shopper presses Back, with t
 
 Cart behavior is controlled via theme settings in `config/settings_schema.json`:
 
-| Setting                   | Values           | Description                                                   |
-| ------------------------- | ---------------- | ------------------------------------------------------------- |
-| `cart_type`               | `drawer`, `page` | Whether to use drawer or redirect to cart page                |
-| `show_cart_note`          | `true/false`     | Display order note textarea in drawer                         |
-| `show_shipping_bar`       | `true/false`     | Show the free shipping bar in the drawer and on the cart page |
-| `free_shipping_threshold` | number           | Amount for free shipping, in the store's currency             |
+| Setting                   | Values           | Description                                                    |
+| ------------------------- | ---------------- | -------------------------------------------------------------- |
+| `cart_type`               | `drawer`, `page` | Whether to use drawer or redirect to cart page                 |
+| `show_cart_note`          | `true/false`     | Display order note textarea in drawer                          |
+| `show_gift_message`       | `true/false`     | Show the gift message field in the drawer and on the cart page |
+| `show_shipping_bar`       | `true/false`     | Show the free shipping bar in the drawer and on the cart page  |
+| `free_shipping_threshold` | number           | Amount for free shipping, in the store's currency              |
 
 The drawer only renders when `settings.cart_type == 'drawer'` (see `layout/theme.liquid`).
 
@@ -127,6 +133,10 @@ The amount comes from the first of these that applies, and the bar hides when ne
 
 1. **The shopper's market:** a `custom.free_shipping_threshold` metafield on the market, type Money. Stores that sell in one currency don't need it. Say in its description that it's compared with the cart total after discounts.
 2. **The theme setting,** only when the shopper pays in the store's currency. A plain number has no currency, so anywhere else it could promise the wrong amount.
+
+### Gift message
+
+`snippets/cart-gift-message.liquid` saves to the cart attribute `Gift message`, which shows on the order in Shopify. It's separate from the cart note, so a store can use both. The attribute name isn't translated, because the store's team and any fulfillment app read it. The field is part of the cart form, so it also saves without JavaScript.
 
 ## Section Rendering
 
@@ -164,16 +174,17 @@ Cart components dispatch events on the `document` to enable loose coupling. Any 
 
 **Lifecycle Events (listen to these to react to cart changes):**
 
-| Event               | When Fired                  | Detail Payload                            |
-| ------------------- | --------------------------- | ----------------------------------------- |
-| `cart:adding`       | Before add-to-cart API call | `{ variantId, quantity, form? }`          |
-| `cart:added`        | After successful add        | `{ variantId, quantity, cart, sections }` |
-| `cart:updating`     | Before quantity change      | `{ line, quantity }`                      |
-| `cart:updated`      | After successful update     | `{ cart, sections }`                      |
-| `cart:removing`     | Before item removal         | `{ line }`                                |
-| `cart:removed`      | After item removed          | `{ line, cart, sections }`                |
-| `cart:note-updated` | After note saved            | `{ note, cart }`                          |
-| `cart:error`        | On any cart API error       | `{ error, action }`                       |
+| Event                     | When Fired                  | Detail Payload                            |
+| ------------------------- | --------------------------- | ----------------------------------------- |
+| `cart:adding`             | Before add-to-cart API call | `{ variantId, quantity, form? }`          |
+| `cart:added`              | After successful add        | `{ variantId, quantity, cart, sections }` |
+| `cart:updating`           | Before quantity change      | `{ line, quantity }`                      |
+| `cart:updated`            | After successful update     | `{ cart, sections }`                      |
+| `cart:removing`           | Before item removal         | `{ line }`                                |
+| `cart:removed`            | After item removed          | `{ line, cart, sections }`                |
+| `cart:note-updated`       | After note saved            | `{ note, cart }`                          |
+| `cart:attributes-updated` | After cart attributes saved | `{ attributes, cart }`                    |
+| `cart:error`              | On any cart API error       | `{ error, action }`                       |
 
 ### Listening to Events
 

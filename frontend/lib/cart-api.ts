@@ -6,14 +6,15 @@
  * Functions:
  *   - addToCart({ variantId, quantity, properties, sellingPlanId })
  *   - updateCartItem({ line, quantity, sections })
- *   - updateCartNote({ note })
  *
  * Events dispatched:
  *   - cart:adding/added       - Add to cart lifecycle
  *   - cart:updating/updated   - Update quantity lifecycle
  *   - cart:removing/removed   - Remove item lifecycle (quantity = 0)
- *   - cart:note-updating/updated - Cart note lifecycle
  *   - cart:error              - Any API error
+ *
+ * This module is part of the entry script. The note and attribute calls, which
+ * only lazy islands make, are in cart-update.ts.
  */
 
 import { CartAddDetail, dispatchCartEvent } from '@/lib/cart-events'
@@ -33,7 +34,7 @@ interface CartAddRequestBody {
  * with a status and description; success responses carry the requested
  * section HTML alongside the cart (or line item) fields.
  */
-interface CartApiResponse {
+export interface CartApiResponse {
   status?: number | string
   description?: string
   sections: Record<string, string | null>
@@ -78,14 +79,14 @@ function getSectionsToRender(): string[] {
  */
 const inFlight = new Map<string, AbortController>()
 
-function acquireSignal(key: string): AbortSignal {
+export function acquireSignal(key: string): AbortSignal {
   inFlight.get(key)?.abort()
   const controller = new AbortController()
   inFlight.set(key, controller)
   return controller.signal
 }
 
-function isAbortError(e: unknown): boolean {
+export function isAbortError(e: unknown): boolean {
   return e instanceof DOMException && e.name === 'AbortError'
 }
 
@@ -253,57 +254,6 @@ export async function updateCartItem({
       error: e instanceof Error ? e : String(e),
       action: isRemoving ? 'remove' : 'update',
       line
-    })
-  }
-}
-
-/**
- * Update the cart note
- * @returns Cart state on success, undefined on error
- */
-export async function updateCartNote({
-  note
-}: {
-  note: string
-}): Promise<unknown> {
-  dispatchCartEvent('note-updating', { note })
-
-  try {
-    const response = await fetch(window.routes.cart_update_url, {
-      ...fetchConfig(),
-      body: JSON.stringify({ note }),
-      signal: acquireSignal('note')
-    })
-
-    if (
-      !response.ok &&
-      !response.headers.get('content-type')?.includes('json')
-    ) {
-      dispatchCartEvent('error', {
-        error: window.cartStrings.error,
-        failed: true,
-        action: 'note-update'
-      })
-      return
-    }
-
-    const cart = (await response.json()) as CartApiResponse
-
-    if (cart.status) {
-      dispatchCartEvent('error', {
-        error: cart.description ?? window.cartStrings.error,
-        action: 'note-update'
-      })
-      return
-    }
-
-    dispatchCartEvent('note-updated', { note, cart })
-    return cart
-  } catch (e) {
-    if (isAbortError(e)) return
-    dispatchCartEvent('error', {
-      error: e instanceof Error ? e : String(e),
-      action: 'note-update'
     })
   }
 }

@@ -123,6 +123,18 @@ describe('<cart-items> quantity change', () => {
     })
   })
 
+  it('ignores changes to other fields in the cart form', async () => {
+    const cart = mountCartPage()
+    cart.insertAdjacentHTML('beforeend', '<textarea name="note"></textarea>')
+
+    cart
+      .querySelector('textarea')!
+      .dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.advanceTimersByTimeAsync(300)
+
+    expect(updateCartItem).not.toHaveBeenCalled()
+  })
+
   it('shows the loading state while the request is in flight', async () => {
     const cart = mountCartPage()
     let resolve!: (v: unknown) => void
