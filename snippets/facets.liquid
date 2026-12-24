@@ -71,7 +71,7 @@
         <select
           id="SortBy-{{ section_id }}"
           name="sort_by"
-          class="w-full rounded border-primary/20 bg-contrast py-2 pr-8 pl-3 text-copy focus:border-primary/60 focus:ring-0"
+          class="w-full rounded border-primary/60 bg-contrast py-2 pr-8 pl-3 text-copy focus:border-primary focus:ring-1 focus:ring-primary"
         >
           {%- for option in results.sort_options -%}
             <option
@@ -150,7 +150,7 @@
                       min="0"
                       max="{{ range_max }}"
                       step="any"
-                      class="w-full rounded border-primary/20 bg-contrast px-3 py-2 text-copy focus:border-primary/60 focus:ring-0"
+                      class="w-full rounded border-primary/60 bg-contrast px-3 py-2 text-copy focus:border-primary focus:ring-1 focus:ring-primary"
                     >
                   </div>
                   <div class="grid gap-1">
@@ -170,7 +170,7 @@
                       min="0"
                       max="{{ range_max }}"
                       step="any"
-                      class="w-full rounded border-primary/20 bg-contrast px-3 py-2 text-copy focus:border-primary/60 focus:ring-0"
+                      class="w-full rounded border-primary/60 bg-contrast px-3 py-2 text-copy focus:border-primary focus:ring-1 focus:ring-primary"
                     >
                   </div>
                 </fieldset>
@@ -194,7 +194,7 @@
                             id="{{ input_id }}"
                             name="{{ value.param_name }}"
                             value="{{ value.value | escape }}"
-                            class="size-5 rounded border-primary/30 text-primary focus:ring-primary/40"
+                            class="size-5 rounded border-primary/60 text-primary focus:ring-primary"
                             {% if value.active %}
                               checked
                             {% endif %}
@@ -204,7 +204,7 @@
                           >
                           <span>
                             {{- value.label | escape }}
-                            <span class="opacity-60">({{ value.count }})</span>
+                            <span class="opacity-70">({{ value.count }})</span>
                           </span>
                         </label>
                       </li>

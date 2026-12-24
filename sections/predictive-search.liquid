@@ -20,7 +20,7 @@
   assign search_url = routes.search_url | append: '?q=' | append: encoded_terms | append: '&type=product&options%5Bprefix%5D=last'
 
   assign option_class = 'block rounded px-3 py-2 aria-selected:bg-primary/10 hover:bg-primary/5'
-  assign group_heading_class = 'px-3 pt-3 pb-1 text-fine font-bold uppercase opacity-60'
+  assign group_heading_class = 'px-3 pt-3 pb-1 text-fine font-bold uppercase opacity-70'
 -%}
 
 {%- if predictive_search.performed -%}
@@ -58,7 +58,7 @@
               </span>
               <span class="grid">
                 <span>{{ product.title | escape }}</span>
-                <span class="text-fine opacity-60">
+                <span class="text-fine opacity-70">
                   {%- if product.price_varies -%}
                     {{- 'products.product.price.from_price_html' | t: min_price: product.price_min | money -}}
                   {%- else -%}
