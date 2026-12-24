@@ -15,6 +15,11 @@
       assign dialkit_enabled = true
     endif
   endif
+
+  assign tracking_enabled = false
+  if settings.tracking_enabled and request.design_mode == false
+    assign tracking_enabled = true
+  endif
 -%}
 <script>
   window.routes = {
@@ -48,6 +53,9 @@
         success: {{ 'newsletter.success' | t | json }},
         error: {{ 'newsletter.error' | t | json }}
       }
+    },
+    tracking: {
+      enabled: {{ tracking_enabled | json }}
     },
     dialkit: {
       enabled: {{ dialkit_enabled | json }},
