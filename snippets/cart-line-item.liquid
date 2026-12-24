@@ -45,7 +45,7 @@
   </div>
   <div class="flex flex-grow justify-between">
     <div class="grid gap-2">
-      <h3 class="max-w-prose text-copy font-body-weight-bold whitespace-pre-wrap">
+      <h3 class="max-w-prose text-copy font-body-weight-bold">
         <a class="cart-item-name" href="{{ item.url }}">{{ item.product.title | escape }}</a>
       </h3>
       {%- if item.product.has_only_default_variant == false
@@ -76,7 +76,7 @@
                         target="_blank"
                         aria-describedby="a11y-new-window-message"
                       >
-                        {{ property.last | split: '/' | last }}
+                        {{- property.last | split: '/' | last -}}
                       </a>
                     {%- else -%}
                       {{ property.last }}
@@ -87,7 +87,7 @@
             {%- endfor -%}
           </dl>
 
-          <p class="flex max-w-prose text-copy whitespace-pre-wrap text-primary/70">
+          <p class="flex max-w-prose text-copy text-primary/70">
             {{ item.selling_plan_allocation.selling_plan.name }}
           </p>
 
