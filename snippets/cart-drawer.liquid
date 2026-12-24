@@ -72,6 +72,9 @@
               </div>
             </cart-note>
           {% endif %}
+          {%- if settings.show_gift_message -%}
+            {%- render 'cart-gift-message', id: 'CartDrawer-GiftMessage' -%}
+          {%- endif -%}
         </div>
         <p id="CartDrawer-LineItemStatus" class="sr-only" aria-hidden="true" role="status">
           {{ 'accessibility.loading' | t }}

@@ -1,0 +1,24 @@
+{% doc %}
+  Renders the gift message field, saved as the cart attribute "Gift message".
+  It's part of the cart form, so it also saves without JavaScript. Used by the
+  cart drawer (snippets/cart-drawer.liquid) and the cart page
+  (blocks/cart-products.liquid).
+
+  The attribute name is what the store's team sees on the order, so it stays
+  the same in every language.
+
+  @param {string} id - The field's id, unique on the page
+{% enddoc %}
+
+{%- assign attribute = 'Gift message' -%}
+
+<cart-gift-message data-attribute="{{ attribute }}" client:visible>
+  <div class="grid gap-2 [.is-empty_&]:hidden">
+    <label class="text-copy text-primary" for="{{ id }}">{{ 'sections.cart.gift_message' | t }}</label>
+    <textarea
+      class="min-h-[100px] rounded border bg-primary text-contrast"
+      name="attributes[{{ attribute }}]"
+      id="{{ id }}"
+    >{{ cart.attributes[attribute] | escape }}</textarea>
+  </div>
+</cart-gift-message>

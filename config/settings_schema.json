@@ -109,6 +109,13 @@
         "default": false
       },
       {
+        "type": "checkbox",
+        "id": "show_gift_message",
+        "label": "Enable gift message",
+        "info": "Adds a gift message field to the cart. The message shows on the order under Additional details.",
+        "default": false
+      },
+      {
         "type": "header",
         "content": "Free shipping bar"
       },

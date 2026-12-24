@@ -36,6 +36,12 @@ export class CartNoteUpdateEvent extends StandardEvent {
   }
 }
 
+export class CartAttributesUpdateEvent extends StandardEvent {
+  constructor(init: object) {
+    super('shopify:cart:attributes-update', init)
+  }
+}
+
 export class CartErrorEvent extends StandardEvent {
   constructor(init: object) {
     super('shopify:cart:error', init)

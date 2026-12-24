@@ -14,6 +14,8 @@
  * - cart:error     - On any cart API error
  * - cart:note-updating - Before cart note change
  * - cart:note-updated - After cart note change
+ * - cart:attributes-updating - Before a cart attributes change
+ * - cart:attributes-updated - After a cart attributes change
  *
  * lib/standard-events.ts mirrors these as Shopify's standard storefront
  * events (shopify:cart:lines-update, …) for apps to listen to.
@@ -44,7 +46,7 @@ export interface CartErrorDetail {
    *  Sentry), or a message string for API-reported failures */
   error: string | Error
   /** Which action failed */
-  action: 'add' | 'update' | 'remove' | 'note-update'
+  action: 'add' | 'update' | 'remove' | 'note-update' | 'attributes-update'
   /** True when the request itself failed (a server error), rather than the
    *  cart declining the change. Thrown errors are always failures. */
   failed?: boolean
@@ -80,6 +82,8 @@ export interface CartEventMap {
   }
   'note-updating': { note: string }
   'note-updated': { note: string; cart: unknown }
+  'attributes-updating': { attributes: Record<string, string> }
+  'attributes-updated': { attributes: Record<string, string>; cart: unknown }
   error: CartErrorDetail
 }
 
