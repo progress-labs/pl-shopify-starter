@@ -4,6 +4,7 @@
       "type": "image-banner",
       "settings": {
         "heading": "About us",
+        "heading_tag": "h1",
         "description": "The people, places and ideas behind everything we make.",
         "button_label": "",
         "overlay_enable": true,

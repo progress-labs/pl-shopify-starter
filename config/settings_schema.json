@@ -200,6 +200,22 @@
     ]
   },
   {
+    "name": "Search engines",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Titles, descriptions and the sharing image come from the Shopify admin: each page's search engine listing, and Online Store > Preferences for the home page. Your logo and social links come from Settings > Brand, and your return policy from Settings > Policies."
+      },
+      {
+        "type": "checkbox",
+        "id": "seo_product_ratings",
+        "default": false,
+        "label": "Add star ratings to product data",
+        "info": "Lets Google show stars next to your products, using the ratings your reviews app saves in Shopify. Turn this on only if product pages show those reviews and the app doesn't already add its own rating data."
+      }
+    ]
+  },
+  {
     "name": "Developer tools",
     "settings": [
       {

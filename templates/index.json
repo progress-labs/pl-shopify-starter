@@ -94,7 +94,8 @@
               "static": true,
               "id": "heading",
               "settings": {
-                "heading": "{{ closest.collection.title }}"
+                "heading": "{{ closest.collection.title }}",
+                "heading_level": "h3"
               }
             }
           }

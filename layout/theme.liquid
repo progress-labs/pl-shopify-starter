@@ -41,6 +41,9 @@
 
     {% render 'meta-tags' %}
     {% render 'breadcrumb-data' %}
+    {% if request.page_type == 'index' %}
+      {% render 'store-data' %}
+    {% endif %}
 
     {%- liquid
       # Bold and italic body faces back the bold UI text (buttons, cart

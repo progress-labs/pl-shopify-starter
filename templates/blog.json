@@ -21,7 +21,8 @@
               "type": "heading",
               "static": true,
               "settings": {
-                "heading": "{{ closest.article.title }}"
+                "heading": "{{ closest.article.title }}",
+                "heading_level": "h2"
               }
             },
             "image": {
