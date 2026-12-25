@@ -1,0 +1,61 @@
+{%- doc -%}
+  Structured data (JSON-LD) about the store itself: its name, logo, social
+  profiles and return policy, plus the site name Google shows in results.
+  Rendered once in the layout's <head>, on the home page only, where Google
+  reads it.
+
+  Everything comes from the Shopify admin: Settings > Brand and Settings >
+  Policies. The store's email, phone and address are left out on purpose,
+  because for a small store they can be the owner's own.
+{%- enddoc -%}
+
+{%- liquid
+  assign store_url = shop.secure_url | append: '/'
+  assign logo = shop.brand.logo | default: shop.brand.square_logo
+  assign description = shop.brand.short_description | default: shop.description
+
+  # Only output profiles that are set: blank entries are invalid.
+  assign social_platforms = 'twitter,facebook,pinterest,instagram,tiktok,tumblr,snapchat,youtube,vimeo' | split: ','
+  assign same_as = ''
+  for platform in social_platforms
+    assign social_url = shop.brand.metafields.social_links[platform].value
+    if social_url != blank
+      assign social_json = social_url | json
+      assign same_as = same_as | append: ',' | append: social_json
+    endif
+  endfor
+-%}
+
+<script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "OnlineStore",
+      "@id": {{ store_url | append: '#organization' | json }},
+      "name": {{ shop.name | json }},
+      {%- if description != blank %}
+        "description": {{ description | json }},
+      {%- endif %}
+      {%- if logo %}
+        "logo": {{ logo | image_url: width: 600 | prepend: 'https:' | json }},
+      {%- endif %}
+      {%- if same_as != blank %}
+        "sameAs": [{{ same_as | remove_first: ',' }}],
+      {%- endif %}
+      {%- if shop.refund_policy.body != blank %}
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "merchantReturnLink": {{ shop.refund_policy.url | remove_first: request.origin | prepend: request.origin | json }}
+        },
+      {%- endif %}
+      "url": {{ store_url | json }}
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": {{ shop.name | json }},
+      "url": {{ store_url | json }},
+      "publisher": { "@id": {{ store_url | append: '#organization' | json }} }
+    }
+  ]
+</script>

@@ -60,53 +60,6 @@
   </header>
 </div>
 
-{%- liquid
-  # Logo and social profiles come from Settings > Brand in the Shopify admin.
-  # Only emit configured social links: blank entries are invalid sameAs values.
-  assign social_platforms = 'twitter,facebook,pinterest,instagram,tiktok,tumblr,snapchat,youtube,vimeo' | split: ','
-  assign same_as_links = ''
-  for platform in social_platforms
-    assign social_url = shop.brand.metafields.social_links[platform].value
-    if social_url != blank
-      assign encoded_link = social_url | json
-      if same_as_links == ''
-        assign same_as_links = encoded_link
-      else
-        assign same_as_links = same_as_links | append: ',' | append: encoded_link
-      endif
-    endif
-  endfor
--%}
-<script type="application/ld+json">
-  {
-    "@context": "http://schema.org",
-    "@type": "Organization",
-    "name": {{ shop.name | json }},
-    {% if shop.brand.logo %}
-      "logo": {{ shop.brand.logo | image_url: width: 600 | prepend: "https:" | json }},
-    {% endif %}
-    "sameAs": [{{ same_as_links }}],
-    "url": {{ shop.url | json }}
-  }
-</script>
-
-{%- if request.page_type == 'index' -%}
-  {% assign potential_action_target = request.origin | append: routes.search_url | append: '?q={search_term_string}' %}
-  <script type="application/ld+json">
-    {
-      "@context": "http://schema.org",
-      "@type": "WebSite",
-      "name": {{ shop.name | json }},
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {{ potential_action_target | json }},
-        "query-input": "required name=search_term_string"
-      },
-      "url": {{ shop.url | json }}
-    }
-  </script>
-{%- endif -%}
-
 {% schema %}
 {
   "name": "Header",

@@ -21,44 +21,7 @@
     {%- content_for 'blocks' -%}
   </div>
 
-  {%- liquid
-    if product.selected_or_first_available_variant.featured_media
-      assign seo_media = product.selected_or_first_available_variant.featured_media
-    else
-      assign seo_media = product.featured_media
-    endif
-  -%}
-
-  <script type="application/ld+json">
-    {
-      "@context": "http://schema.org/",
-      "@type": "Product",
-      "name": {{ product.title | json }},
-      "url": {{ request.origin | append: product.url | json }},
-      {% if seo_media -%}
-        "image": [
-          {{ seo_media | image_url: width: seo_media.preview_image.width | prepend: "https:" | json }}
-        ],
-      {%- endif %}
-      "description": {{ product.description | strip_html | json }},
-      {% if product.selected_or_first_available_variant.sku != blank -%}
-        "sku": {{ product.selected_or_first_available_variant.sku | json }},
-      {%- endif %}
-      "brand": {
-        "@type": "Brand",
-        "name": {{ product.vendor | json }}
-      },
-      "offers": {
-        "@type": "AggregateOffer",
-        "lowPrice": {{ product.price_min | divided_by: 100.00 | json }},
-        "highPrice": {{ product.price_max | divided_by: 100.00 | json }},
-        "priceCurrency": {{ cart.currency.iso_code | json }},
-        "offerCount": {{ product.variants.size | json }},
-        "availability": "http://schema.org/{% if product.available %}InStock{% else %}OutOfStock{% endif %}",
-        "url": {{ request.origin | append: product.url | json }}
-      }
-    }
-  </script>
+  {%- render 'product-data', product: product -%}
 </section>
 
 {% schema %}

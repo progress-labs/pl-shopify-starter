@@ -10,6 +10,7 @@
 >
   {%- for media in selected_product.media -%}
     {%- liquid
+      assign media_alt = media.alt | default: selected_product.title
       assign decimal = forloop.index0 | modulo: 3
       assign is_first = false
       if forloop.first
@@ -44,6 +45,7 @@
         image: media.preview_image,
         sizes: sizes,
         index: forloop.index0,
+        alt: media_alt,
         class: 'w-full h-full aspect-[inherit] object-cover object-center',
         widths: '550, 1100, 1445, 1680, 2048, 2200, 2890'
       -%}

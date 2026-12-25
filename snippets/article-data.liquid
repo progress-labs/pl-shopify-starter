@@ -1,0 +1,57 @@
+{%- doc -%}
+  Blog post structured data (JSON-LD), which helps Google show the right title,
+  image, author and date. Rendered once on an article page.
+
+  @param {article} article - The article to describe.
+
+  @example
+  {% render 'article-data', article: article %}
+{%- enddoc -%}
+
+{%- liquid
+  assign article_url = request.origin | append: article.url
+  assign logo = shop.brand.logo | default: shop.brand.square_logo
+
+  # Posts signed with the store's name are by the store, not a person.
+  assign author_type = 'Person'
+  if article.author == shop.name
+    assign author_type = 'Organization'
+  endif
+-%}
+
+<script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": {{ article.title | json }},
+    "url": {{ article_url | json }},
+    "mainEntityOfPage": {{ article_url | json }},
+    {%- if article.excerpt != blank %}
+      "description": {{ article.excerpt | replace: '</', ' </' | strip_html | strip | json }},
+    {%- endif %}
+    {%- if article.image %}
+      "image": [{{ article.image | image_url: width: 1920 | prepend: 'https:' | json }}],
+    {%- endif %}
+    "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},
+    "dateModified": {{ article.updated_at | date: '%Y-%m-%dT%H:%M:%S%:z' | json }},
+    {%- if article.author != blank %}
+      "author": {
+        "@type": "{{ author_type }}",
+        {%- if author_type == 'Organization' %}
+          "url": {{ shop.secure_url | append: '/' | json }},
+        {%- elsif article.user.homepage != blank %}
+          "url": {{ article.user.homepage | json }},
+        {%- endif %}
+        "name": {{ article.author | json }}
+      },
+    {%- endif %}
+    "publisher": {
+      "@type": "Organization",
+      {%- if logo %}
+        "logo": {{ logo | image_url: width: 600 | prepend: 'https:' | json }},
+      {%- endif %}
+      "name": {{ shop.name | json }},
+      "url": {{ shop.secure_url | append: '/' | json }}
+    }
+  }
+</script>

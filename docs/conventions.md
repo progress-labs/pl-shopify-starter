@@ -10,6 +10,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Events](#events)
 - [Styling](#styling)
 - [Performance](#performance)
+- [Search engines](#search-engines)
 - [Accessibility checks](#accessibility-checks)
 - [Built assets](#built-assets)
 - [Before you open a PR](#before-you-open-a-pr)
@@ -304,6 +305,28 @@ Speed is part of every section, not a later pass.
 The same check follows static imports in the build. `pages` caps the total JavaScript each kind of page downloads at 25 KB: add a new island to the pages that use it. `isolated` lists heavy modules (DialKit, Sentry) that must only load on demand, and CI fails if anything else imports them statically. Load a module either statically or with `import()`, not both: mixing them makes the bundler add a helper that it may store in an unrelated chunk.
 
 **Fonts.** `layout/theme.liquid` preloads the body font and, only when it differs, the heading font. Don't add more font preloads: each one competes with the LCP image. Fonts come from the store's own domain (`/cdn/fonts`), so they need no preconnect.
+
+## Search engines
+
+The theme covers the technical side by default. Titles, descriptions and content are the store's job.
+
+| Page                                     | Structured data (JSON-LD)                                                      | Where                             |
+| :--------------------------------------- | :----------------------------------------------------------------------------- | :-------------------------------- |
+| Home                                     | `OnlineStore` (logo, social profiles, return policy) and `WebSite` (site name) | `snippets/store-data.liquid`      |
+| Product                                  | `ProductGroup` with a `Product` and `Offer` per variant, or a single `Product` | `snippets/product-data.liquid`    |
+| Article                                  | `BlogPosting`                                                                  | `snippets/article-data.liquid`    |
+| Product, collection, blog, article, page | `BreadcrumbList`                                                               | `snippets/breadcrumb-data.liquid` |
+
+- `snippets/meta-tags.liquid` sets the sharing tags and the robots tag: search results, the cart and 404 pages are `noindex`, everything else allows large image previews. Gift card pages set their own `noindex`.
+- Render each structured data snippet once per page. A new product section renders `product-data`; never write a second block by hand. Check first that an app isn't adding its own.
+- Every fact in structured data must be visible on the page. That's why star ratings are behind Theme settings > Search engines, off by default, and why the testimonial and review sections (typed in by the store) have none: Google bars stores from marking up reviews of themselves.
+- Give each page one `h1`: `heading_level` or `heading_tag` in the template. The home page's is the logo. `scripts/structured-data.test.mjs` checks the templates and that every snippet is valid JSON.
+- Pass `alt` to `responsive-image` for pictures that show the product, as the media gallery does, so a missing alt text falls back to the product's name.
+- Left out on purpose, because Google dropped or doesn't use them: `FAQPage`, `HowTo`, the sitelinks search box (`SearchAction`), product lists on collection pages.
+- Shopify handles these, so don't add them: `hreflang` tags, the sitemap, canonical URLs for filtered, sorted and paginated collections, `robots.txt` and `llms.txt`. To hide one page or product from search, set its `seo.hidden` metafield to 1.
+- Shipping rates aren't in Liquid. For delivery and return details in Google's listings, set them in Merchant Center or Search Console.
+
+After changing any of this, test a public page with Google's [Rich Results Test](https://search.google.com/test/rich-results).
 
 ## Apps
 

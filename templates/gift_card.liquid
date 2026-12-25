@@ -18,6 +18,9 @@
 
     <meta name="description" content="{{ 'gift_cards.issued.subtext' | t }}">
 
+    {%- # A gift card's page holds its code: keep it out of search results. -%}
+    <meta name="robots" content="noindex">
+
     {{ content_for_header }}
 
     {%- liquid

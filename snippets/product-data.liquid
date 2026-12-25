@@ -1,0 +1,170 @@
+{%- doc -%}
+  Product structured data (JSON-LD) for Google's product results and merchant
+  listings. Rendered once on a product page. A product with several variants is
+  a ProductGroup holding one Product per variant, each with its own price,
+  stock, SKU, barcode and URL; a product with one variant is a plain Product.
+
+  Barcodes are only output when they are 8, 12, 13 or 14 digits, because
+  anything else isn't a valid GTIN. Star ratings are off until "Add star ratings
+  to product data" is on in the theme settings (see the setting's info).
+
+  @param {product} product - The product to describe.
+
+  @example
+  {% render 'product-data', product: product %}
+{%- enddoc -%}
+
+{%- liquid
+  assign product_url = request.origin | append: product.url | split: '?' | first
+  if canonical_url != blank
+    assign product_url = canonical_url
+  endif
+
+  assign is_group = false
+  if product.variants.size > 1
+    assign is_group = true
+  endif
+
+  # The space keeps words apart where one HTML element ends and the next begins.
+  assign description = product.description | replace: '</', ' </' | strip_html | replace: '&nbsp;', ' ' | replace: '&amp;', '&' | strip | truncate: 5000
+
+  assign show_rating = false
+  assign rating = product.metafields.reviews.rating.value
+  assign rating_count = product.metafields.reviews.rating_count.value | default: 0
+  if settings.seo_product_ratings and rating != blank and rating_count > 0
+    assign show_rating = true
+  endif
+
+  # Google knows these option types; other options (pack size, scent) only
+  # show in the variant's name.
+  assign known_options = 'color,size,material,pattern' | split: ','
+  assign varies_by = ''
+  assign option_types = ''
+  for option_name in product.options
+    assign option_type = option_name | downcase | strip | replace: 'colour', 'color'
+    if known_options contains option_type
+      assign varies_by = varies_by | append: ',"https://schema.org/' | append: option_type | append: '"'
+    else
+      assign option_type = '-'
+    endif
+    assign option_types = option_types | append: option_type | append: ','
+  endfor
+  assign option_types = option_types | split: ','
+-%}
+
+{%- capture shared_data -%}
+  {%- if description != blank %}
+    "description": {{ description | json }},
+  {%- endif %}
+  {%- if product.vendor != blank %}
+    "brand": { "@type": "Brand", "name": {{ product.vendor | json }} },
+  {%- endif %}
+  {%- if product.type != blank %}
+    "category": {{ product.type | json }},
+  {%- endif %}
+  {%- if show_rating %}
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": {{ rating.rating | json }},
+      "bestRating": {{ rating.scale_max | json }},
+      "worstRating": {{ rating.scale_min | json }},
+      "ratingCount": {{ rating_count | json }}
+    },
+  {%- endif %}
+{%- endcapture -%}
+
+{%- capture variants_data -%}
+  {%- for variant in product.variants -%}
+    {%- liquid
+      assign variant_url = product_url
+      if is_group
+        assign variant_url = product_url | append: '?variant=' | append: variant.id
+      endif
+
+      assign gtin_key = null
+      assign barcode = variant.barcode | strip
+      assign not_digits = barcode | remove: '0' | remove: '1' | remove: '2' | remove: '3' | remove: '4' | remove: '5' | remove: '6' | remove: '7' | remove: '8' | remove: '9'
+      if not_digits == ''
+        case barcode.size
+          when 8, 12, 13, 14
+            assign gtin_key = 'gtin' | append: barcode.size
+        endcase
+      endif
+    -%}
+    {
+      {%- unless is_group %}
+        "@context": "https://schema.org",
+      {%- endunless %}
+      "@type": "Product",
+      {%- if is_group %}
+        "name": {{ product.title | append: ' - ' | append: variant.title | json }},
+      {%- else %}
+        "name": {{ product.title | json }},
+        {{ shared_data }}
+      {%- endif %}
+      "url": {{ variant_url | json }},
+      {%- if is_group and variant.featured_image %}
+        "image": {{ variant.featured_image | image_url: width: 1920 | prepend: 'https:' | json }},
+      {%- elsif is_group and product.featured_image %}
+        "image": {{ product.featured_image | image_url: width: 1920 | prepend: 'https:' | json }},
+      {%- elsif product.images.size > 0 %}
+        "image": [
+          {%- for image in product.images limit: 6 -%}
+            {{ image | image_url: width: 1920 | prepend: 'https:' | json }}
+            {%- unless forloop.last %},{% endunless -%}
+          {%- endfor -%}
+        ],
+      {%- endif %}
+      {%- if variant.sku != blank %}
+        "sku": {{ variant.sku | json }},
+      {%- elsif is_group %}
+        "sku": "{{ variant.id }}",
+      {%- endif %}
+      {%- if gtin_key %}
+        "{{ gtin_key }}": {{ barcode | json }},
+      {%- endif %}
+      {%- if is_group -%}
+        {%- for option_type in option_types -%}
+          {%- if option_type != '-' %}
+            "{{ option_type }}": {{ variant.options[forloop.index0] | json }},
+          {%- endif -%}
+        {%- endfor -%}
+      {%- endif %}
+      "offers": {
+        "@type": "Offer",
+        "url": {{ variant_url | json }},
+        "price": {{ variant.price | divided_by: 100.0 | json }},
+        "priceCurrency": {{ cart.currency.iso_code | json }},
+        {%- if variant.compare_at_price > variant.price %}
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "priceType": "https://schema.org/StrikethroughPrice",
+            "price": {{ variant.compare_at_price | divided_by: 100.0 | json }},
+            "priceCurrency": {{ cart.currency.iso_code | json }}
+          },
+        {%- endif %}
+        "availability": "https://schema.org/{% if variant.available %}InStock{% else %}OutOfStock{% endif %}"
+      }
+    }
+    {%- unless forloop.last %},{% endunless -%}
+  {%- endfor -%}
+{%- endcapture -%}
+
+<script type="application/ld+json">
+  {%- if is_group %}
+    {
+      "@context": "https://schema.org",
+      "@type": "ProductGroup",
+      "name": {{ product.title | json }},
+      {{ shared_data }}
+      "url": {{ product_url | json }},
+      "productGroupID": "{{ product.id }}",
+      {%- if varies_by != blank %}
+        "variesBy": [{{ varies_by | remove_first: ',' }}],
+      {%- endif %}
+      "hasVariant": [{{ variants_data }}]
+    }
+  {%- else %}
+    {{ variants_data }}
+  {%- endif %}
+</script>
