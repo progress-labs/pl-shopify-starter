@@ -22,6 +22,9 @@
         "tiktok": "TikTok"
       }
     },
+    "breadcrumbs": {
+      "home": "Home"
+    },
     "pagination": {
       "label": "Pagination",
       "page": "Page {{ number }}",

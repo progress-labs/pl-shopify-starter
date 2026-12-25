@@ -1,0 +1,71 @@
+{%- doc -%}
+  Breadcrumb structured data (JSON-LD), which tells search engines where the
+  page sits in the store. Rendered once in the layout's <head>. Google needs at
+  least two levels, so pages with no parent (home, cart, search…) output nothing.
+
+  A product's collection is only known when its URL includes one. The product
+  URL itself is always the canonical one.
+{%- enddoc -%}
+
+{%- liquid
+  assign parent_title = null
+  assign parent_url = null
+  assign current_title = null
+  assign current_url = null
+
+  case request.page_type
+    when 'product'
+      assign parent_title = collection.title
+      assign parent_url = collection.url
+      assign current_title = product.title
+      assign current_url = canonical_url
+    when 'collection'
+      assign current_title = collection.title
+      assign current_url = collection.url
+    when 'blog'
+      assign current_title = blog.title
+      assign current_url = blog.url
+    when 'article'
+      assign parent_title = blog.title
+      assign parent_url = blog.url
+      assign current_title = article.title
+      assign current_url = article.url
+    when 'page'
+      assign current_title = page.title
+      assign current_url = page.url
+  endcase
+
+  assign position = 1
+-%}
+
+{%- if current_title != blank and current_url != blank -%}
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": {{ position }},
+          "name": {{ 'general.breadcrumbs.home' | t | json }},
+          "item": {{ request.origin | append: routes.root_url | json }}
+        },
+        {%- if parent_title != blank and parent_url != blank -%}
+          {%- assign position = position | plus: 1 -%}
+          {
+            "@type": "ListItem",
+            "position": {{ position }},
+            "name": {{ parent_title | json }},
+            "item": {{ request.origin | append: parent_url | json }}
+          },
+        {%- endif -%}
+        {
+          "@type": "ListItem",
+          "position": {{ position | plus: 1 }},
+          "name": {{ current_title | json }},
+          "item": {{ current_url | remove_first: request.origin | prepend: request.origin | json }}
+        }
+      ]
+    }
+  </script>
+{%- endif -%}
