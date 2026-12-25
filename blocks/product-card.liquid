@@ -1,5 +1,7 @@
 {%- doc -%}
-  Renders a product card
+  Renders a product card. A card whose product is missing (none picked, deleted
+  or unpublished) shows a placeholder in the theme editor and nothing on the
+  storefront.
 
   @param {boolean} [lazy_load]
   @param {string} [wrapper_class]
@@ -53,7 +55,7 @@
       </div>
     </div>
   </div>
-{%- else -%}
+{%- elsif request.design_mode or request.visual_preview_mode -%}
   <div class="relative">
     <div class="grid w-80 snap-start gap-6">
       <div class="aspect-[4/5] overflow-hidden rounded bg-primary/5"></div>

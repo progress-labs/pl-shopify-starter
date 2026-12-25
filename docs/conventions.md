@@ -77,6 +77,7 @@ Render images with `snippets/responsive-image.liquid` and pass `index: section.i
 - Hide settings that only matter when another is set with `visible_if`: `"visible_if": "{{ section.settings.button_label != blank }}"`. Typical cases: a button's link and color until it has a label, video options until a video is chosen, overlay opacity until the overlay is on. Theme Check 4.9.6 (CI) rejects `visible_if` on `select` and `product` settings inside section-specific blocks, so leave those visible.
 - Headings are `inline_richtext`, so editors can add bold, italics and links. Output them without `escape`.
 - Give every setting a sensible `default`. A section should look right with nothing configured, and show a `placeholder_svg_tag` when no image is set.
+- When the product or collection a card points to is missing (deleted or unpublished), show the placeholder in the theme editor only (`request.design_mode or request.visual_preview_mode`), never on the storefront. See `blocks/product-card.liquid`.
 - Always add `presets`, or the section can't be added from the theme editor.
 - No separate alt text settings: `image_picker` images carry `image.alt`, which merchants edit in the media library.
 - Give repeating blocks a `limit` where it makes sense (slides, testimonials).
