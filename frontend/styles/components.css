@@ -309,7 +309,7 @@ html:has(.sticky-header) {
     transition: border-color 0.2s;
   }
   .rc-option--active,
-  .rc-template__checkbox:has(:checked) {
+  .rc-template__checkbox:has(input:checked) {
     border-color: var(--option-active-border) !important;
     background: var(--option-active-background) !important;
   }
