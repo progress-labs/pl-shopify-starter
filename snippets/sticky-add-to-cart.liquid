@@ -1,0 +1,65 @@
+{%- doc -%}
+  Renders a slim bar at the bottom of the product page once the shopper has
+  scrolled past Add to cart. Its button submits the same product form, and the
+  sticky-add-to-cart island copies the page's photo, price, choice and button state.
+
+  Render it beside the product's <section>, not inside it: "Reveal sections on
+  scroll" animates that element, and position: fixed doesn't escape one that's
+  being animated.
+
+  @param {product} product
+  @param {string} section_id - the section holding the form "product-form-<section_id>"
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign image = variant.featured_media.preview_image | default: product.featured_media.preview_image
+-%}
+
+<sticky-add-to-cart
+  class="invisible fixed inset-x-0 bottom-0 z-10 block translate-y-full border-t border-primary/20 bg-contrast text-primary data-[visible=true]:visible data-[visible=true]:translate-y-0 motion-safe:transition-[translate,visibility] motion-safe:duration-200"
+  role="region"
+  aria-label="{{ 'products.product.sticky_add_to_cart' | t }}"
+  data-section="{{ section_id }}"
+  data-visible="false"
+  client:idle
+>
+  <div class="flex h-14 items-center gap-4 px-4 md:px-8 lg:px-12">
+    {%- if image != blank -%}
+      <div class="hidden size-10 shrink-0 overflow-hidden rounded bg-primary/5 md:block">
+        {%- render 'responsive-image',
+          image: image,
+          sizes: '40px',
+          widths: '40, 80, 120',
+          class: 'size-full object-cover'
+        -%}
+      </div>
+    {%- endif -%}
+    <div class="min-w-0 flex-1 text-fine md:flex md:items-baseline md:gap-4">
+      <p class="truncate font-body-weight-bold{% unless product.has_only_default_variant %} max-md:hidden{% endunless %}">
+        {{- product.title | escape -}}
+      </p>
+      {%- unless product.has_only_default_variant -%}
+        <p class="truncate" data-choice>{{ variant.title | escape }}</p>
+      {%- endunless -%}
+    </div>
+    <div class="shrink-0">
+      {%- render 'price', product: product, use_variant: true -%}
+    </div>
+    <button
+      type="submit"
+      form="product-form-{{ section_id }}"
+      class="shrink-0 cursor-pointer rounded bg-primary px-4 py-2 text-copy font-body-weight-bold text-contrast disabled:cursor-not-allowed disabled:opacity-50 aria-disabled:cursor-wait aria-disabled:opacity-50 md:px-6"
+      data-add
+      {% if variant.available == false %}
+        disabled
+      {% endif %}
+    >
+      {%- if variant.available -%}
+        {{- 'products.product.add_to_cart' | t -}}
+      {%- else -%}
+        {{- 'products.product.sold_out' | t -}}
+      {%- endif -%}
+    </button>
+  </div>
+</sticky-add-to-cart>

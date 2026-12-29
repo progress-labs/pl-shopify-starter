@@ -31,7 +31,7 @@
     swimlanes); that is why wrapper_class sits on this element.
   {%- endcomment -%}
   <div
-    class="relative @container{% if wrapper_class != blank %} {{ wrapper_class }}{% endif %}"
+    class="relative @container{% if settings.card_add_to_cart %} flex flex-col{% endif %}{% if wrapper_class != blank %} {{ wrapper_class }}{% endif %}"
     {{ block.shopify_attributes }}
   >
     <a href="{{ card_product.url }}" class="absolute inset-0 overflow-hidden">
@@ -52,6 +52,9 @@
         {%- content_for 'block', type: 'price', id: 'price' -%}
       </div>
     </div>
+    {%- if settings.card_add_to_cart -%}
+      {%- render 'card-add-to-cart', product: card_product, section_id: section.id -%}
+    {%- endif -%}
   </div>
 {%- else -%}
   <div class="relative">

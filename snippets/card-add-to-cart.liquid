@@ -1,0 +1,56 @@
+{%- doc -%}
+  Renders the button under a product card (Theme settings > Product cards).
+
+  - One variant, in stock, no required subscription: adds to the cart.
+  - Anything to choose first (options, a required subscription, or who a gift
+    card is for): "Choose options", a link to the product page.
+  - Sold out: a note, no button.
+
+  The add button is a real form, so it works before product-form hydrates.
+
+  @param {product} product - the card's product
+  @param {string} section_id - keeps the form's id unique on the page
+{%- enddoc -%}
+
+{%- liquid
+  assign variant = product.selected_or_first_available_variant
+  assign title = product.title | escape
+  assign can_add = false
+  if product.variants.size == 1 and product.requires_selling_plan == false and product.gift_card? == false
+    assign can_add = true
+  endif
+  assign button_class = 'block w-full cursor-pointer rounded border border-primary/60 bg-contrast px-2 py-2 text-center text-copy text-primary transition hover:border-primary aria-disabled:cursor-wait aria-disabled:opacity-50'
+-%}
+
+{%- # relative z-1: above the link that covers the whole card -%}
+<div class="relative z-1 mt-auto pt-3">
+  {%- if product.available == false -%}
+    <p class="border border-transparent py-2 text-center text-copy text-primary/70">
+      {{- 'products.product.sold_out' | t -}}
+    </p>
+  {%- elsif can_add -%}
+    {%- assign form_id = 'CardForm-' | append: section_id | append: '-' | append: product.id -%}
+    <product-form class="block" client:visible>
+      {%- form 'product', product, id: form_id -%}
+        <input type="hidden" name="id" value="{{ variant.id }}">
+        <button
+          type="submit"
+          name="add"
+          class="{{ button_class }}"
+          aria-label="{{ 'products.product.add_to_cart_title' | t: title: title }}"
+        >
+          {{- 'products.product.add_to_cart' | t -}}
+        </button>
+      {%- endform -%}
+      <p class="pt-2 text-fine text-error" role="alert" data-error-message hidden></p>
+    </product-form>
+  {%- else -%}
+    <a
+      href="{{ product.url }}"
+      class="{{ button_class }}"
+      aria-label="{{ 'products.product.choose_options_title' | t: title: title }}"
+    >
+      {{- 'products.product.choose_options' | t -}}
+    </a>
+  {%- endif -%}
+</div>
