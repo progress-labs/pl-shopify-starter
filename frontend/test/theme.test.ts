@@ -16,6 +16,7 @@ vi.mock('@/lib/standard-events', () => ({
 
 import { dispatchCartEvent } from '@/lib/cart-events'
 
+// Kept out of frontend/entrypoints/, where Vite builds every file into the theme.
 // The entrypoint runs once, on import, as it does on a page.
 describe('theme entrypoint', () => {
   const fetchMock = vi.fn<typeof fetch>(() => new Promise(() => {}))
@@ -30,7 +31,7 @@ describe('theme entrypoint', () => {
       <a id="cart-icon-bubble" href="/cart"></a>
       <cart-drawer><dialog id="CartDrawer"></dialog></cart-drawer>
       <details id="Details-menu"><summary>Menu</summary></details>`
-    await import('./theme')
+    await import('@/entrypoints/theme')
   })
   afterAll(() => {
     document.body.innerHTML = ''
