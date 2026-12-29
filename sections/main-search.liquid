@@ -85,7 +85,7 @@
                     continue
                   endif
                   assign lazy_load = false
-                  if forloop.index > 2
+                  if forloop.index > 4
                     assign lazy_load = true
                   endif
                   content_for 'block', type: 'product-card', id: 'static-product-card', closest.product: item, lazy_load: lazy_load, sizes: card_sizes

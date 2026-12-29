@@ -13,6 +13,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Performance](#performance)
 - [Accessibility checks](#accessibility-checks)
 - [Built assets](#built-assets)
+- [Dependencies](#dependencies)
 - [Before you open a PR](#before-you-open-a-pr)
 
 ## Sections
@@ -310,7 +311,7 @@ Turn it on where shoppers already know what they want: refills, food, basics, sm
 
 Speed is part of every section, not a later pass.
 
-**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
+**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Collection and search grids are the exception: their first four product images load eagerly, because four fit in the top row on a wide screen. Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
 
 **Video.** Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`. It shows a picture first, sized and lazy loaded like any other image, so pass it `index` and `sizes`. The video file downloads only when it plays. Offer the `video_playback` setting (copy it from `sections/content-spotlight.liquid`): "Play automatically" starts near the viewport, muted, with a pause button, pauses while it's scrolled away, and stays paused under `prefers-reduced-motion` (WCAG 2.2.2); "Play on click" waits for the visitor and suits longer clips or ones with sound.
 
@@ -374,6 +375,14 @@ Shopify commits to `production-build` too, whenever someone edits the connected 
 
 To connect a store, follow [Connecting a store](../README.md#connecting-a-store) in the README.
 
+## Dependencies
+
+`.npmrc` sets `min-release-age=3`: when you add or update a package, npm only picks versions published at least three days ago, so a hacked release has time to be caught. `npm ci` still installs exactly what `package-lock.json` says.
+
+The setting needs npm 11.10 or later, and older versions ignore it. `engines` in `package.json` makes them warn. If you see that warning, use a newer npm for the install: `npx npm@11 install <package>`.
+
+For an urgent security fix that is newer than three days, check the release yourself, then install it with `--min-release-age=0` and say so in the PR.
+
 ## Before you open a PR
 
 Say in the PR what you ran and what you saw, and say so if you couldn't run a step (for example, no store configured for `npm run dev`).
@@ -385,4 +394,4 @@ Say in the PR what you ran and what you saw, and say so if you couldn't run a st
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.
 7. If you added a template, drawer or modal, add it to `a11y.config.json` (see [Accessibility checks](#accessibility-checks)). When the store secrets are set, the Accessibility job must pass.
-8. In DevTools: only the first section's image is eager, nothing shifts as images load, and no island module loads before its directive fires.
+8. In DevTools: only the first section's image is eager (the first four products in a collection or search grid), nothing shifts as images load, and no island module loads before its directive fires.
