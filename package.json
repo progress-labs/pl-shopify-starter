@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "version": "1.0.0",
+  "engines": {
+    "npm": ">=11.10.0"
+  },
   "scripts": {
     "dev": "concurrently --kill-others --names vite,shopify \"vite\" \"shopify theme dev -e development\"",
     "build": "npm run typecheck && vitest run && vite build",
