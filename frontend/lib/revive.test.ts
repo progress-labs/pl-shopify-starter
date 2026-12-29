@@ -451,24 +451,15 @@ describe('islands module map (dead-island guard)', () => {
     expect(keys.some((k) => k.endsWith('.test.ts'))).toBe(false)
   })
 
-  // Raw source of every island module, loaded through Vite like revive's map.
-  const sources = import.meta.glob<string>(
-    ['@/islands/*.ts', '!@/islands/*.test.ts'],
-    { query: '?raw', import: 'default', eager: true }
-  )
-
   it.each(names)(
     '%s.ts defines a custom element whose tag matches its file name',
-    (name) => {
+    async (name) => {
       // revive() maps tag name -> file name. A mismatch (renamed file,
       // typo'd define()) means the element silently never hydrates.
-      const source = Object.entries(sources).find(([path]) =>
-        path.endsWith(`/${name}.ts`)
-      )?.[1]
-      expect(source).toBeDefined()
-      expect(source).toMatch(
-        new RegExp(`customElements\\.define\\(\\s*['"]${name}['"]`)
-      )
+      // Import the module instead of reading its source with `?raw`: that
+      // makes the coverage report show an untested island as fully covered.
+      await islands[keys[names.indexOf(name)]]()
+      expect(window.customElements.get(name)).toBeDefined()
     }
   )
 })
