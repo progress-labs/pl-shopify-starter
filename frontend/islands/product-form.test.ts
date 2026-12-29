@@ -39,4 +39,19 @@ describe('product-form double-submit guard', () => {
 
     expect(adds).toHaveBeenCalledTimes(1)
   })
+
+  it('ignores an add while another form is adding', () => {
+    mountForm()
+    document.body.append(
+      document.querySelector('product-form')!.cloneNode(true)
+    )
+    const [first, second] = document.querySelectorAll('form')
+    const adds = vi.fn()
+    onCartEvent('add', adds)
+
+    first.requestSubmit()
+    second.requestSubmit()
+
+    expect(adds).toHaveBeenCalledTimes(1)
+  })
 })

@@ -1,6 +1,10 @@
 {%- liquid
   assign product = block.settings.product
   assign product_form_id = 'product-form-' | append: section.id
+  assign ask_recipient = false
+  if block.settings.show_gift_card_recipient and product.gift_card?
+    assign ask_recipient = true
+  endif
 -%}
 
 <div {{ block.shopify_attributes }}>
@@ -19,6 +23,9 @@
         value="{{ product.selected_or_first_available_variant.id }}"
         disabled
       >
+      {%- if ask_recipient -%}
+        {%- render 'gift-card-recipient', section_id: section.id -%}
+      {%- endif -%}
       <div class="[&_button[aria-disabled]]:background-red-500 mb-12 grid items-stretch gap-4 [&_[aria-hidden]]:hidden">
         <button
           type="submit"
@@ -36,7 +43,8 @@
             {%- endif -%}
           </span>
         </button>
-        {%- if block.settings.show_dynamic_checkout -%}
+        {%- # These skip the form, so the recipient's details would be lost. -%}
+        {%- if block.settings.show_dynamic_checkout and ask_recipient == false -%}
           {{ form | payment_button }}
         {%- endif -%}
       </div>
@@ -60,6 +68,13 @@
       "default": true,
       "label": "Show dynamic checkout buttons",
       "info": "Using the payment methods available on your store, customers see their preferred option, like PayPal or Apple Pay. [Learn more](https://help.shopify.com/manual/using-themes/change-the-layout/dynamic-checkout)"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_gift_card_recipient",
+      "default": true,
+      "label": "Let shoppers send gift cards to someone else",
+      "info": "Only shows on gift card products: fields for the recipient's email, name, a message and a send date. Shopify emails the gift card. Those products don't show the dynamic checkout buttons."
     }
   ],
   "presets": [

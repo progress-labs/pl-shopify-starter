@@ -119,6 +119,28 @@ describe('addToCart', () => {
     })
   })
 
+  it('turns messages listed by field into text', async () => {
+    fetchMock = vi.fn(() =>
+      Promise.resolve({
+        ok: false,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: () =>
+          Promise.resolve({
+            status: 422,
+            description: { email: ['Email is invalid.'], name: ['Too long.'] }
+          })
+      })
+    ) as unknown as Mock<typeof fetch>
+    globalThis.fetch = fetchMock
+
+    await addToCart({ variantId: '123' })
+
+    expect(cartEvents.dispatchCartEvent).toHaveBeenCalledWith('error', {
+      error: 'Email is invalid. Too long.',
+      action: 'add'
+    })
+  })
+
   it('dispatches error when fetch throws', async () => {
     fetchMock = vi.fn(() => Promise.reject(new Error('Network error')))
     globalThis.fetch = fetchMock
