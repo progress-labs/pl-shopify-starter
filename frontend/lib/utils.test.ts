@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { debounce, fetchConfig } from './utils'
 
 describe('fetchConfig', () => {
-  it('should return the correct fetch config', () => {
+  it('returns a JSON POST config', () => {
     expect(fetchConfig()).toEqual({
       method: 'POST',
       headers: {
@@ -11,28 +11,13 @@ describe('fetchConfig', () => {
       }
     })
   })
-
-  it('returns POST method by default', () => {
-    expect(fetchConfig()).toHaveProperty('method', 'POST')
-  })
-
-  it('returns JSON Accept header by default', () => {
-    expect(fetchConfig()).toHaveProperty('headers.Accept', 'application/json')
-  })
-
-  it('returns JSON Content-Type header by default', () => {
-    expect(fetchConfig()).toHaveProperty(
-      'headers.Content-Type',
-      'application/json'
-    )
-  })
 })
 
 describe('debounce', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  it('calls functio after wait period', () => {
+  it('calls the function after the wait', () => {
     const fn = vi.fn()
     const debouncedFn = debounce(fn, 100)
 

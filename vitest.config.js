@@ -16,9 +16,9 @@ export default defineConfig({
       // Ratchet: CI fails if coverage drops below these. Raise them as tests
       // are added; never lower them to get a PR green.
       thresholds: {
-        // The hydration engine, cart line-item updates and focus management
-        // are the code where a regression silently breaks the storefront
-        // (dead islands, stuck cart, keyboard traps). Hold them near-full.
+        // A regression in the hydration engine, cart, variant picker, add to
+        // cart form or dialogs silently breaks the storefront (dead islands,
+        // stuck cart, wrong price, keyboard traps). Hold them near-full.
         'frontend/lib/revive.ts': {
           statements: 95,
           branches: 90,
@@ -37,11 +37,29 @@ export default defineConfig({
           functions: 95,
           lines: 95
         },
+        'frontend/lib/dialog.ts': {
+          statements: 95,
+          branches: 90,
+          functions: 95,
+          lines: 95
+        },
+        'frontend/islands/product-form.ts': {
+          statements: 95,
+          branches: 85,
+          functions: 95,
+          lines: 95
+        },
+        'frontend/islands/variant-selects.ts': {
+          statements: 90,
+          branches: 85,
+          functions: 95,
+          lines: 95
+        },
         // Whole codebase: the floor as of this change (2026-12).
-        statements: 40,
-        branches: 38,
-        functions: 39,
-        lines: 41
+        statements: 92,
+        branches: 82,
+        functions: 92,
+        lines: 94
       }
     }
   },
