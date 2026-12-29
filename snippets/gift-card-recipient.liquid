@@ -1,0 +1,84 @@
+{%- doc -%}
+  Renders the fields that send a gift card to someone else, inside a gift
+  card's product form. They're line item properties with names Shopify looks
+  for, so the names stay in English on every store:
+  https://shopify.dev/docs/storefronts/themes/product-merchandising/gift-cards
+
+  The gift-card-recipient island shows the fields and turns them on when the
+  box is ticked. A disabled fieldset isn't submitted.
+
+  @param {string} section_id - keeps the ids unique on the page
+{%- enddoc -%}
+
+{%- liquid
+  assign id = 'Recipient-' | append: section_id
+  assign field_class = 'w-full rounded border-primary/60 bg-contrast px-3 py-2 text-copy'
+-%}
+
+<gift-card-recipient class="no-js:hidden mb-6 block" client:idle>
+  <label class="flex cursor-pointer items-center gap-3 text-copy">
+    <input
+      type="checkbox"
+      class="size-5 rounded border-primary/60 text-primary"
+      name="properties[__shopify_send_gift_card_to_recipient]"
+      value="true"
+      aria-controls="{{ id }}"
+      data-toggle
+    >
+    {{ 'products.gift_card_recipient.toggle' | t }}
+  </label>
+  <fieldset id="{{ id }}" class="mt-4 grid gap-4" data-fields hidden disabled>
+    <legend class="sr-only">{{ 'products.gift_card_recipient.legend' | t }}</legend>
+    <div class="grid gap-1">
+      <label for="{{ id }}-email" class="text-fine">{{ 'products.gift_card_recipient.email' | t }}</label>
+      <input
+        type="email"
+        id="{{ id }}-email"
+        class="{{ field_class }}"
+        name="properties[Recipient email]"
+        autocomplete="off"
+        required
+      >
+    </div>
+    <div class="grid gap-1">
+      <label for="{{ id }}-name" class="text-fine">{{ 'products.gift_card_recipient.name' | t }}</label>
+      <input
+        type="text"
+        id="{{ id }}-name"
+        class="{{ field_class }}"
+        name="properties[Recipient name]"
+        autocomplete="off"
+        maxlength="255"
+      >
+    </div>
+    <div class="grid gap-1">
+      <label for="{{ id }}-message" class="text-fine">{{ 'products.gift_card_recipient.message' | t }}</label>
+      <textarea
+        id="{{ id }}-message"
+        class="{{ field_class }}"
+        name="properties[Message]"
+        rows="3"
+        maxlength="200"
+        aria-describedby="{{ id }}-message-hint"
+      ></textarea>
+      <p id="{{ id }}-message-hint" class="text-fine text-primary/70">
+        {{- 'products.gift_card_recipient.message_hint' | t: count: 200 -}}
+      </p>
+    </div>
+    <div class="grid gap-1">
+      <label for="{{ id }}-date" class="text-fine">{{ 'products.gift_card_recipient.send_on' | t }}</label>
+      <input
+        type="date"
+        id="{{ id }}-date"
+        class="{{ field_class }}"
+        name="properties[Send on]"
+        aria-describedby="{{ id }}-date-hint"
+        data-date
+      >
+      <p id="{{ id }}-date-hint" class="text-fine text-primary/70">
+        {{- 'products.gift_card_recipient.send_on_hint' | t: count: 90 -}}
+      </p>
+    </div>
+    <input type="hidden" name="properties[__shopify_offset]" value="" data-offset>
+  </fieldset>
+</gift-card-recipient>

@@ -252,6 +252,11 @@ html:has(.sticky-header) {
   }
 }
 
+/* Keep whatever has keyboard focus clear of the sticky add to cart bar. */
+html:has(sticky-add-to-cart[data-visible='true']) {
+  scroll-padding-bottom: 4.5rem;
+}
+
 /* Reveal on scroll. Elements fade and rise into place as they enter the
    viewport, driven by scroll position (animation-timeline: view()), with no
    JavaScript and nothing running on the main thread. Add .reveal to an
@@ -264,7 +269,7 @@ html:has(.sticky-header) {
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .reveal,
-    .reveal-sections main > .shopify-section > * {
+    .reveal-sections main > .shopify-section > :not(sticky-add-to-cart) {
       animation: reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 60%;

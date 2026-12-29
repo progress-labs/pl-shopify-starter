@@ -9,6 +9,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Islands](#islands)
 - [Events](#events)
 - [Styling](#styling)
+- [Product pages and cards](#product-pages-and-cards)
 - [Performance](#performance)
 - [Accessibility checks](#accessibility-checks)
 - [Built assets](#built-assets)
@@ -282,6 +283,28 @@ A reusable block (a card, a media-with-text row) lays itself out by the width of
 - Anything that moves goes inside `@media (prefers-reduced-motion: no-preference)` or Tailwind's `motion-safe:`.
 - `.reveal` fades an element in as it scrolls into view. Theme settings > Animations > "Reveal sections on scroll" applies it to every section. Content already on screen at load is shown at once.
 - The sticky header is CSS only (`.sticky-header` in `components.css`). It hides while the shopper scrolls down and returns when they scroll up where scroll-state container queries are supported (Chrome 144+), and stays stuck everywhere else. It stays visible while it holds keyboard focus or an open menu.
+
+## Product pages and cards
+
+**Add to cart on cards.** Theme settings > Product cards turns it on for every card; it starts off. `snippets/card-add-to-cart.liquid` decides what a card gets:
+
+- One variant, in stock, no required subscription: "Add to cart".
+- Anything to choose first (options, a required subscription, a gift card): "Choose options", a link to the product page. Don't add a picker popup.
+- Sold out: a note, no button.
+
+Turn it on where shoppers already know what they want: refills, food, basics, small catalogs. Leave it off where most products have options, since nearly every card would only say "Choose options", or where shoppers need the product page to decide or to personalize. `product-form` allows one add at a time across the page, because a second would cancel the first one's request.
+
+**Variant picker.** Options that can't be bought are crossed out and can still be picked, so shoppers can see their photo and price. An option counts as available when something with it, and with the choices in the options before it, is in stock. That is Liquid's `product_option_value.available`, and `frontend/lib/variant-availability.ts` follows the same rule, so put the option shoppers care most about first in the Shopify admin.
+
+- Up to 250 variants, the browser works this out from the list on the page.
+- Liquid never lists more than 250 variants. Above that, the page lists only the chosen one (`data-ask-shopify`), and each choice is looked up with `?option_values=` through the Section Rendering API, in the request that already updates the price.
+- Don't loop over `product.variants` anywhere else to decide what exists. Use `product.options_with_values`, and `product.variants_count` for the count.
+
+**Gallery.** The chosen variant's photo comes first. The Product media block's "Show the chosen variant's photo first" setting turns that off for stores whose gallery order matters more. Liquid sets the order and `frontend/lib/product-gallery.ts` applies it, matching items by `data-media-id`: keep that attribute, and `data-product-gallery` on the wrapper, when you restyle the gallery. Videos show their preview picture and load the player on click, including YouTube and Vimeo ones (`snippets/external-video.liquid`).
+
+**Sticky add to cart.** A Product information section setting, off by default. The bar submits the page's own form and copies what it shows from the page. Render anything with `position: fixed` beside the `<section>`, not inside it: "Reveal sections on scroll" animates that element, and fixed doesn't escape an animated parent.
+
+**Gift cards.** The recipient fields are line item properties with names Shopify looks for. Don't translate or rename them.
 
 ## Performance
 
