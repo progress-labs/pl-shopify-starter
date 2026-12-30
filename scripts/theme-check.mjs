@@ -1,7 +1,7 @@
 // Runs Shopify Theme Check at the level CI enforces. Theme Check ships with
 // the Shopify CLI, which `npm run dev` already needs. Where the CLI isn't
 // installed (a cloud agent session, for example) this says so plainly and
-// exits 0, and CI's Theme Check job remains the gate.
+// exits 0, and CI's Theme Check step remains the gate.
 
 import { spawnSync } from 'node:child_process'
 
