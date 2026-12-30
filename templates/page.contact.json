@@ -1,7 +1,24 @@
 {
   "sections": {
     "main": {
-      "type": "main-page"
+      "type": "main-page",
+      "settings": {},
+      "blocks": {
+        "heading": {
+          "type": "heading",
+          "static": true,
+          "settings": {
+            "heading": "{{ closest.page.title }}",
+            "heading_level": "h1",
+            "heading_size": "lg"
+          }
+        },
+        "page-content": {
+          "type": "page-content",
+          "static": true,
+          "settings": {}
+        }
+      }
     },
     "form": {
       "type": "contact-form"

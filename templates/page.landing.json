@@ -4,6 +4,7 @@
       "type": "image-banner",
       "settings": {
         "heading": "Launch something new",
+        "heading_tag": "h1",
         "description": "Use this page for a campaign, a product launch or a seasonal collection.",
         "button_label": "Shop now",
         "button_link": "shopify://collections/all",
