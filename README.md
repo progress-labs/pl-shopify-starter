@@ -39,6 +39,8 @@ How we build sections, blocks, islands and styles (schema, translations, typed e
 
 For the people who edit the store (no code), [docs/partner-guide.md](docs/partner-guide.md) covers brand settings, colors, sections, images, templates and apps. Keep it current when you change what editors see.
 
+To move a client's existing store onto this starter, follow [docs/client-rebuild/](docs/client-rebuild/README.md): twelve steps from the first questions to launch, with templates for the client questions, the section plan and reviews.
+
 ## 🧞 Commands
 
 | Command          | Action                                                                            |

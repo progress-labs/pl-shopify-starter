@@ -12,6 +12,7 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Product pages and cards](#product-pages-and-cards)
 - [Performance](#performance)
 - [Accessibility checks](#accessibility-checks)
+- [CI](#ci)
 - [Built assets](#built-assets)
 - [Dependencies](#dependencies)
 - [Before you open a PR](#before-you-open-a-pr)
@@ -343,7 +344,7 @@ Third-party apps are where real stores get slow, so the theme accepts apps in on
 
 ## Accessibility checks
 
-The **Accessibility** CI job pushes each PR's theme to a staging store as an unpublished theme, scans it with [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.2 A and AA, and deletes the theme when it's done. It fails on `critical` and `serious` violations and lists the rest as warnings in the job summary; the full report is uploaded as the `a11y-report` artifact.
+The **Accessibility** CI job pushes each PR's theme to a staging store as an unpublished theme, scans it with [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.2 A and AA, and deletes the theme when it's done. It starts after the Verify job passes. It fails on `critical` and `serious` violations and lists the rest as warnings in the job summary; the full report is uploaded as the `a11y-report` artifact.
 
 **What it scans** is in `a11y.config.json`: one entry per template, at desktop (1280px) and mobile (375px), plus opened states (the cart drawer and the mobile menu). Pages whose URL depends on the store's content, such as a product or an article, use `from` and `link`: the scanner opens `from` and follows the first link matching the `link` selector. Before scanning, it adds a product to the cart so the cart page and drawer show line items.
 
@@ -353,7 +354,7 @@ The **Accessibility** CI job pushes each PR's theme to a staging store as an unp
 
 **Run it locally** against `npm run dev`: `npm run a11y -- --base-url http://127.0.0.1:9292`. The first run may need `npx playwright install chromium`.
 
-**Setup.** The job skips, green with a notice, until these repository secrets exist (Settings > Secrets and variables > Actions). Fork PRs don't get secrets, so they always skip. The commented-out Lighthouse job in `ci.yml` uses the same three.
+**Setup.** The job doesn't start until you do both of these in Settings > Secrets and variables > Actions: add the secrets below, and under **Variables** add `A11Y_ENABLED` with the value `true`. The variable is needed because a job can't look for secrets before it starts. If it's on and the secrets are missing, the job fails. Fork PRs don't get secrets, so it never runs for them. The commented-out Lighthouse job in `ci.yml` uses the same three.
 
 | Secret              | Value                                                                                                                        |
 | :------------------ | :--------------------------------------------------------------------------------------------------------------------------- |
@@ -365,11 +366,24 @@ Use a staging store, never a client's live store. It needs at least one product,
 
 Automated checks catch roughly a third of WCAG failures. They don't replace a keyboard and screen-reader pass (step 6 below).
 
+## CI
+
+GitHub Actions minutes cost money in private repos, so `.github/workflows/ci.yml` does each thing once:
+
+| When            | What runs                                                                                                                                         |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Push to a PR    | **Verify**: build, typecheck, tests, lint, format, build output, size budgets and Theme Check, in one job. Then **Accessibility**, if it's set up |
+| Merge to `main` | **Production build branch** only                                                                                                                  |
+
+- **Run `npm run check` before pushing**, and push finished work in one go. Every push to an open PR runs Verify again.
+- **Checks don't run again on merge.** Two PRs can each pass and still break together, so if another PR merged first, bring the branch up to date with `main` and let its checks pass again before merging.
+- **Never push straight to `main`**: nothing checks it, and it goes to the store's connected theme.
+
 ## Built assets
 
 Build output is never committed on a feature branch or to `main`. That covers `assets/*.min.*`, `assets/.vite/` and the generated `snippets/vite-tag.liquid` and `snippets/island-preload.liquid`, all of which are gitignored. `npm run dev` and `npm run build` write them locally, and the Verify job fails if any of them is committed.
 
-When a PR merges, the **Production build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `production-build` branch. Shopify's GitHub integration tracks `production-build`, not `main`, so a store only ever gets a build of reviewed, green code.
+When a PR merges, the **Production build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `production-build` branch. Shopify's GitHub integration tracks `production-build`, not `main`, so a store only gets builds of what's on `main`. This job doesn't run the checks again: they ran on the PR (see [CI](#ci)).
 
 Shopify commits to `production-build` too, whenever someone edits the connected theme in the theme editor or the code editor. The build job merges `main` into the branch and never force-pushes, so those edits are kept. Where `main` changed the same lines, `main` wins. The **Theme editor sync** workflow (`.github/workflows/theme-editor-sync.yml`) opens a "Sync theme edits from Shopify" PR into `main` for every such edit, and later edits are added to that PR while it's open. Merge it promptly to keep `main` and the live theme in step. Never commit to `production-build` by hand, and never point a store at `main`: it has no built assets.
 
@@ -393,5 +407,5 @@ Say in the PR what you ran and what you saw, and say so if you couldn't run a st
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.
-7. If you added a template, drawer or modal, add it to `a11y.config.json` (see [Accessibility checks](#accessibility-checks)). When the store secrets are set, the Accessibility job must pass.
+7. If you added a template, drawer or modal, add it to `a11y.config.json` (see [Accessibility checks](#accessibility-checks)). When the Accessibility job is turned on, it must pass.
 8. In DevTools: only the first section's image is eager (the first four products in a collection or search grid), nothing shifts as images load, and no island module loads before its directive fires.

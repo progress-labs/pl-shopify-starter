@@ -48,6 +48,10 @@ Plans and notes for one piece of work belong in its PR or issue, not in the repo
 
 **Read [docs/conventions.md](docs/conventions.md) before writing a section, block, island or styles.** It is the single source for section anatomy, schema, translations, islands, events, styling, performance and the checks to run before a PR. Don't restate its rules here; update that file instead.
 
+## Client rebuilds
+
+When someone says "let's build website X", or otherwise asks to put a client's store on this starter, use the `client-rebuild` skill. **Start by asking the intake questions, not by building**, and keep asking whenever something is unclear until you can move forward with confidence. The steps, question lists, section plan and review process are in [docs/client-rebuild/](docs/client-rebuild/README.md).
+
 ## Architecture
 
 A Shopify OS 2.0 theme that ports Hydrogen's default template: Liquid renders on the server, and interactive parts are TypeScript islands that hydrate lazily on the client.
