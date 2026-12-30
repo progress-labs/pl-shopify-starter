@@ -1,5 +1,10 @@
 name: CI
 
+# Kept small on purpose, because private repos pay for every job's minutes:
+# pull requests run every check in one job, and a merge to main only builds the
+# theme. Merges aren't checked again, so update a PR from main before merging
+# if main has changed since its checks ran. See docs/conventions.md#ci.
+
 on:
   push:
     branches:
@@ -12,6 +17,7 @@ on:
 jobs:
   verify:
     name: Verify
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -25,6 +31,12 @@ jobs:
       - name: Install
         run: npm ci
 
+      # First, because Theme Check needs the generated vite-tag and
+      # island-preload snippets, which layouts render and git ignores.
+      - name: Build
+        id: build
+        run: npx vite build
+
       - name: Typecheck
         run: npm run typecheck
 
@@ -37,9 +49,6 @@ jobs:
       - name: Format check
         run: npm run format-check
 
-      - name: Build
-        run: npx vite build
-
       # Build output is gitignored: fails if any is committed, or if the
       # build left a file the manifest doesn't name.
       - name: Check build output
@@ -48,26 +57,9 @@ jobs:
       - name: Bundle size budget (gzipped)
         run: node scripts/check-bundle-size.mjs
 
-  theme-check:
-    name: Theme Check
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      # Layouts render the generated vite-tag and island-preload snippets,
-      # which aren't committed: build them so Theme Check can resolve them.
-      - name: Set node
-        uses: actions/setup-node@v5
-        with:
-          node-version: lts/*
-          cache: npm
-
-      - name: Build
-        run: |
-          npm ci
-          npx vite build
-
+      # Runs even when a check above failed, so one run reports both.
       - name: Theme Check
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         uses: shopify/theme-check-action@v2
         with:
           token: ${{ github.token }}
@@ -83,73 +75,62 @@ jobs:
 
   # Accessibility — pushes this commit as an unpublished theme to a staging
   # store, scans the pages and states in a11y.config.json with axe-core, then
-  # deletes the theme. Skips (green, with a notice) until the store secrets
-  # exist, and on fork PRs, which don't get secrets. Setup:
+  # deletes the theme. Starts once Verify passes. A job can't look for secrets
+  # before it starts, so it waits for the repository variable A11Y_ENABLED to be
+  # "true": set it when you add the store secrets. Never runs on fork PRs, which
+  # don't get secrets. Setup:
   # docs/conventions.md#accessibility-checks.
   a11y:
     name: Accessibility
+    needs: verify
+    if: >-
+      github.event_name == 'pull_request' &&
+      vars.A11Y_ENABLED == 'true' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # One preview theme per PR at a time. A newer push cancels the older run;
     # its cleanup step still runs.
     concurrency:
-      group: a11y-${{ github.event.pull_request.number || github.ref }}
+      group: a11y-${{ github.event.pull_request.number }}
       cancel-in-progress: true
     env:
       SHOPIFY_FLAG_STORE: ${{ secrets.SHOP_STORE }}
       SHOPIFY_CLI_THEME_TOKEN: ${{ secrets.SHOP_ACCESS_TOKEN }}
       STOREFRONT_PASSWORD: ${{ secrets.SHOP_PASSWORD }}
-      THEME_NAME: a11y-${{ github.event.pull_request.number && format('pr-{0}', github.event.pull_request.number) || github.ref_name }}-${{ github.run_id }}
+      THEME_NAME: a11y-pr-${{ github.event.pull_request.number }}-${{ github.run_id }}
     steps:
-      - name: Check for store secrets
-        id: secrets
-        run: |
-          if [ -n "$SHOPIFY_FLAG_STORE" ] && [ -n "$SHOPIFY_CLI_THEME_TOKEN" ]; then
-            echo "enabled=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            message="Skipped: add the SHOP_STORE and SHOP_ACCESS_TOKEN secrets to run accessibility checks (docs/conventions.md#accessibility-checks)."
-            echo "::notice title=Accessibility checks skipped::$message"
-            echo "$message" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
       - uses: actions/checkout@v4
-        if: steps.secrets.outputs.enabled == 'true'
 
       - name: Set node
-        if: steps.secrets.outputs.enabled == 'true'
         uses: actions/setup-node@v5
         with:
           node-version: lts/*
           cache: npm
 
       - name: Install
-        if: steps.secrets.outputs.enabled == 'true'
         run: |
           npm ci
           npm install --global @shopify/cli@5
           npx playwright install --with-deps chromium
 
       - name: Build
-        if: steps.secrets.outputs.enabled == 'true'
         run: npx vite build
 
       - name: Push preview theme
         id: push
-        if: steps.secrets.outputs.enabled == 'true'
         run: |
           shopify theme push --unpublished --theme "$THEME_NAME" --json > push.json
           node scripts/a11y-preview-theme.mjs push.json
 
       - name: Scan with axe-core
-        if: steps.secrets.outputs.enabled == 'true'
         run: >-
           node scripts/a11y-scan.mjs
           --base-url "${{ steps.push.outputs.base_url }}"
           --preview-theme-id "${{ steps.push.outputs.theme_id }}"
 
       - name: Upload report
-        if: always() && steps.secrets.outputs.enabled == 'true'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: a11y-report
@@ -157,20 +138,19 @@ jobs:
           if-no-files-found: ignore
 
       - name: Delete preview theme
-        if: always() && steps.secrets.outputs.enabled == 'true'
+        if: always()
         run: |
           shopify theme delete --theme "$THEME_NAME" --force \
             || echo "::warning title=Preview theme not deleted::Delete $THEME_NAME from the store's themes page."
 
-  # Production build branch: on every push to main, once the checks pass, build
-  # the theme and commit it to the production-build branch, which Shopify's GitHub
+  # Production build branch: on every push to main, build the
+  # theme and commit it to the production-build branch, which Shopify's GitHub
   # integration tracks. Feature branches never commit build output, so it
   # can't conflict between PRs. Shopify's own commits to production-build are
   # merged with, never overwritten, and brought back to main by
   # theme-editor-sync.yml. See docs/conventions.md#built-assets.
   production-build:
     name: Production build branch
-    needs: [verify, theme-check]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
