@@ -27,6 +27,8 @@ declare global {
         listId: string | null
         messages: { success: string; error: string }
       }
+      /** Theme settings → Event tracking. Always off in the theme editor. */
+      tracking?: { enabled: boolean }
       /** Theme settings → Developer tools → DialKit */
       dialkit: {
         enabled: boolean
