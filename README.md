@@ -72,6 +72,8 @@ After that:
 - Never commit to `production-build` by hand, and never commit build output to a PR.
 - For local work, `npm run dev` and `npm run deploy` push to the development theme named in `shopify.theme.toml`, not through GitHub.
 
+To let the store hide single products or collections from Google, add the switch once per store: **Settings > Custom data > Products > Add definition**, name it "Hide from Google", set the namespace and key to `custom.hide_from_google` and the type to **True or false**. Do the same under **Collections**. The switch then shows on every product and collection in the admin (`snippets/hide-from-google.liquid`).
+
 ### New sections
 
 ```sh
