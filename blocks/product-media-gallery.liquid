@@ -1,14 +1,28 @@
 {%- doc -%}
-  Renders a product media gallery.
+  Renders a product's photos and videos. A video shows its preview picture and
+  loads its player when the shopper presses play. 3D models show as a picture.
+
+  With a variant chosen, its photo comes first. When the shopper picks another,
+  frontend/lib/product-gallery.ts applies the new order, matching items by
+  data-media-id.
 {%- enddoc -%}
 
-{%- assign selected_product = closest.product -%}
+{%- liquid
+  assign selected_product = closest.product
+  assign gallery_media = selected_product.media
+  assign lead_id = selected_product.selected_variant.featured_media.id
+  if block.settings.variant_media_first and lead_id
+    assign other_media = selected_product.media | reject: 'id', lead_id
+    assign gallery_media = selected_product.media | where: 'id', lead_id | concat: other_media
+  endif
+-%}
 
 <div
   class="swimlane hidden-scroll w-screen md:w-full md:grid-flow-row md:grid-cols-2 md:overflow-x-auto md:p-0 lg:col-span-2"
+  data-product-gallery
   {{ block.shopify_attributes }}
 >
-  {%- for media in selected_product.media -%}
+  {%- for media in gallery_media -%}
     {%- liquid
       assign media_alt = media.alt | default: selected_product.title
       assign decimal = forloop.index0 | modulo: 3
@@ -37,18 +51,35 @@
     -%}
     <div
       class="aspect-square w-mobileGallery snap-center overflow-hidden rounded bg-contrast/10 md:w-full {{ media_wrapper_class }}"
+      data-media-id="{{ media.id }}"
       {%- if is_first %}
         data-vt-product="{{ selected_product.handle }}"
       {% endif -%}
     >
-      {%- render 'responsive-image',
-        image: media.preview_image,
-        sizes: sizes,
-        index: forloop.index0,
-        alt: media_alt,
-        class: 'w-full h-full aspect-[inherit] object-cover object-center',
-        widths: '550, 1100, 1445, 1680, 2048, 2200, 2890'
-      -%}
+      {%- case media.media_type -%}
+        {%- when 'video' -%}
+          {%- render 'video-player',
+            video: media,
+            playback: 'click',
+            index: forloop.index0,
+            sizes: sizes,
+            aspect_ratio: false,
+            class: 'relative block size-full bg-black',
+            video_class: 'size-full object-contain',
+            controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3'
+          -%}
+        {%- when 'external_video' -%}
+          {%- render 'external-video', video: media, index: forloop.index0, sizes: sizes -%}
+        {%- else -%}
+          {%- render 'responsive-image',
+            image: media.preview_image,
+            sizes: sizes,
+            index: forloop.index0,
+            alt: media_alt,
+            class: 'w-full h-full aspect-[inherit] object-cover object-center',
+            widths: '550, 1100, 1445, 1680, 2048, 2200, 2890'
+          -%}
+      {%- endcase -%}
     </div>
   {%- endfor -%}
 </div>
@@ -56,6 +87,15 @@
 {% schema %}
 {
   "name": "Product media",
-  "tag": null
+  "tag": null,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "variant_media_first",
+      "label": "Show the chosen variant's photo first",
+      "info": "Give each variant its own photo in the Shopify admin. Variants without one leave the gallery as it is.",
+      "default": true
+    }
+  ]
 }
 {% endschema %}

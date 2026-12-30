@@ -11,7 +11,9 @@ What the store does, and what powers each thing it does. A rebuild that drops a 
 
 ## What to record
 
-One row per feature:
+One row per feature, and **every** feature, not only the main ones. A long list is expected: a mature store can have around 200. To know it's complete, map every section, snippet, script and template in the theme to a row or to "unused".
+
+For each:
 
 | Column         | Values                                                                                                            |
 | :------------- | :---------------------------------------------------------------------------------------------------------------- |

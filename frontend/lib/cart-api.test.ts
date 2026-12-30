@@ -119,6 +119,28 @@ describe('addToCart', () => {
     })
   })
 
+  it('turns messages listed by field into text', async () => {
+    fetchMock = vi.fn(() =>
+      Promise.resolve({
+        ok: false,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: () =>
+          Promise.resolve({
+            status: 422,
+            description: { email: ['Email is invalid.'], name: ['Too long.'] }
+          })
+      })
+    ) as unknown as Mock<typeof fetch>
+    globalThis.fetch = fetchMock
+
+    await addToCart({ variantId: '123' })
+
+    expect(cartEvents.dispatchCartEvent).toHaveBeenCalledWith('error', {
+      error: 'Email is invalid. Too long.',
+      action: 'add'
+    })
+  })
+
   it('dispatches error when fetch throws', async () => {
     fetchMock = vi.fn(() => Promise.reject(new Error('Network error')))
     globalThis.fetch = fetchMock
@@ -149,5 +171,48 @@ describe('addToCart', () => {
 
     const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string)
     expect(body.selling_plan).toBe(987654)
+  })
+  it('asks for the drawer sections before the drawer island has loaded', async () => {
+    document.body.innerHTML = '<cart-drawer></cart-drawer>'
+    await addToCart({ variantId: '123' })
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1]!.body as string)
+    expect(body.sections).toEqual(['cart-drawer', 'cart-icon-bubble'])
+  })
+
+  it('reports a server error page as a failed request', async () => {
+    window.cartStrings = { error: 'Something went wrong' }
+    fetchMock.mockResolvedValue(
+      new Response('<h1>Error</h1>', {
+        status: 500,
+        headers: { 'content-type': 'text/html' }
+      })
+    )
+
+    await addToCart({ variantId: '123' })
+
+    expect(cartEvents.dispatchCartEvent).toHaveBeenLastCalledWith('error', {
+      error: 'Something went wrong',
+      failed: true,
+      action: 'add'
+    })
+  })
+
+  it('cancels an add that a newer one replaces, without showing an error', async () => {
+    vi.mocked(cartEvents.dispatchCartEvent).mockClear()
+    fetchMock.mockImplementationOnce(
+      (_, init) =>
+        new Promise((_resolve, reject) => {
+          init!.signal!.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError'))
+          )
+        })
+    )
+    const first = addToCart({ variantId: '1' })
+    await addToCart({ variantId: '2' })
+    await first
+
+    const events = vi.mocked(cartEvents.dispatchCartEvent).mock.calls
+    expect(events.map(([name]) => name)).toEqual(['adding', 'adding', 'added'])
   })
 })

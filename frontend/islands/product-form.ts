@@ -65,7 +65,14 @@ class ProductForm extends window.HTMLElement {
 
   onSubmitHandler(evt: SubmitEvent) {
     evt.preventDefault()
-    if (this.submitButton.getAttribute('aria-disabled') === 'true') return
+    // One add at a time, on any form: a second would cancel the first one's
+    // request, and a page of product cards makes that easy to do.
+    if (
+      document.querySelector(
+        'product-form [type="submit"][aria-disabled="true"]'
+      )
+    )
+      return
 
     this.handleErrorMessage()
     this.submitButton.setAttribute('aria-disabled', 'true')

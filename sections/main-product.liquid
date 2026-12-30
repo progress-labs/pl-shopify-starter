@@ -24,11 +24,23 @@
   {%- render 'product-data', product: product -%}
 </section>
 
+{%- if section.settings.show_sticky_add_to_cart -%}
+  {%- render 'sticky-add-to-cart', product: product, section_id: section.id -%}
+{%- endif -%}
+
 {% schema %}
 {
   "name": "Product information",
   "blocks": [{ "type": "@app" }],
-  "settings": [],
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_sticky_add_to_cart",
+      "label": "Show a sticky add to cart bar",
+      "info": "A slim bar with the price and the chosen options, shown once shoppers scroll past the Add to cart button.",
+      "default": false
+    }
+  ],
   "enabled_on": {
     "templates": ["product"]
   }

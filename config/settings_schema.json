@@ -84,6 +84,18 @@
     ]
   },
   {
+    "name": "Product cards",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "card_add_to_cart",
+        "label": "Show an add to cart button on product cards",
+        "info": "Works best for products shoppers buy without reading much first: refills, food, basics. Products with options to choose, a required subscription or a gift card show \"Choose options\" and open the product page. Leave this off if products need personalization, because the button skips it.",
+        "default": false
+      }
+    ]
+  },
+  {
     "name": "Cart",
     "settings": [
       {
