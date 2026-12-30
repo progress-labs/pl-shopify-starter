@@ -39,6 +39,8 @@ How we build sections, blocks, islands and styles (schema, translations, typed e
 
 For the people who edit the store (no code), [docs/partner-guide.md](docs/partner-guide.md) covers brand settings, colors, sections, images, templates and apps. Keep it current when you change what editors see.
 
+To move a client's existing store onto this starter, follow [docs/client-rebuild/](docs/client-rebuild/README.md): twelve steps from the first questions to launch, with templates for the client questions, the section plan and reviews.
+
 ## 🧞 Commands
 
 | Command          | Action                                                                            |
@@ -71,6 +73,8 @@ After that:
 - Theme editor and code editor changes in Shopify are committed to `production-build`, and CI opens a **Sync theme edits from Shopify** PR into `main`. Merge it promptly.
 - Never commit to `production-build` by hand, and never commit build output to a PR.
 - For local work, `npm run dev` and `npm run deploy` push to the development theme named in `shopify.theme.toml`, not through GitHub.
+
+To let the store hide single products or collections from Google, add the switch once per store: **Settings > Custom data > Products > Add definition**, name it "Hide from Google", set the namespace and key to `custom.hide_from_google` and the type to **True or false**. Do the same under **Collections**. The switch then shows on every product and collection in the admin (`snippets/hide-from-google.liquid`).
 
 ### New sections
 

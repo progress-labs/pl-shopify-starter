@@ -41,6 +41,9 @@
 
     {% render 'meta-tags' %}
     {% render 'breadcrumb-data' %}
+    {% if request.page_type == 'index' %}
+      {% render 'store-data' %}
+    {% endif %}
 
     {%- liquid
       # Bold and italic body faces back the bold UI text (buttons, cart
@@ -82,6 +85,8 @@
 
     {% render 'theme-global-object' %}
     {% render 'view-transitions' %}
+    {% render 'hide-from-google' %}
+    {% render 'site-credit' %}
 
     {%- liquid
       render 'vite-tag' with 'theme.css', preload_stylesheet: true

@@ -1,6 +1,13 @@
 {%- liquid
   assign product = block.settings.product
   assign product_form_id = 'product-form-' | append: section.id
+
+  # Liquid lists at most 250 variants. For a product with more, only the
+  # chosen one is listed below, and the island asks Shopify for each new choice.
+  assign ask_shopify = false
+  if product.variants_count > 250
+    assign ask_shopify = true
+  endif
 -%}
 
 {%- comment -%}
@@ -11,10 +18,17 @@
 {%- endcomment -%}
 {%- capture variant_json -%}
   [
-    {%- for variant in product.variants -%}
-      {"id":{{ variant.id }},"available":{{ variant.available }},"options":{{ variant.options | json }},"title":{{ variant.title | json }},"price":{{ variant.price }}}
-      {%- unless forloop.last -%},{%- endunless -%}
-    {%- endfor -%}
+    {%- if ask_shopify -%}
+      {%- assign variant = product.selected_or_first_available_variant -%}
+      {%- if variant -%}
+        {"id":{{ variant.id }},"available":{{ variant.available }},"options":{{ variant.options | json }},"title":{{ variant.title | json }},"price":{{ variant.price }}}
+      {%- endif -%}
+    {%- else -%}
+      {%- for variant in product.variants -%}
+        {"id":{{ variant.id }},"available":{{ variant.available }},"options":{{ variant.options | json }},"title":{{ variant.title | json }},"price":{{ variant.price }}}
+        {%- unless forloop.last -%},{%- endunless -%}
+      {%- endfor -%}
+    {%- endif -%}
   ]
 {%- endcapture -%}
 
@@ -29,6 +43,9 @@
       data-product-handle="{{ product.handle }}"
       data-option-names="{{ product.options | json | escape }}"
       data-currency="{{ cart.currency.iso_code }}"
+      {% if ask_shopify %}
+        data-ask-shopify
+      {% endif %}
       {{ block.shopify_attributes }}
       client:idle
     >
@@ -44,15 +61,18 @@
                 name="{{ option.name }}"
                 value="{{ value | escape }}"
                 form="{{ product_form_id }}"
+                data-option-value-id="{{ value.id }}"
+                data-available="{{ value.available }}"
                 {% if option.selected_value == value %}
                   checked
                 {% endif %}
               >
               <label
-                class="cursor-pointer py-1 leading-none transition-all duration-200 peer-checked:border-b-[1.5px] peer-checked:border-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-current"
+                class="cursor-pointer py-1 leading-none transition-all duration-200 peer-checked:border-b-[1.5px] peer-checked:border-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-4 peer-focus-visible:outline-current peer-data-[available=false]:text-primary/70 peer-data-[available=false]:line-through peer-data-[available=true]:[&_span]:hidden"
                 for="{{ section.id }}-{{ option.position }}-{{ forloop.index0 }}"
               >
                 {{ value }}
+                <span class="sr-only">{{ 'products.product.unavailable' | t }}</span>
               </label>
             </div>
           {%- endfor -%}
@@ -72,6 +92,9 @@
       data-product-handle="{{ product.handle }}"
       data-option-names="{{ product.options | json | escape }}"
       data-currency="{{ cart.currency.iso_code }}"
+      {% if ask_shopify %}
+        data-ask-shopify
+      {% endif %}
       {{ block.shopify_attributes }}
       client:idle
     >
@@ -93,11 +116,14 @@
               {%- for value in option.values -%}
                 <option
                   value="{{ value | escape }}"
+                  data-option-value-id="{{ value.id }}"
+                  data-available="{{ value.available }}"
                   {% if option.selected_value == value %}
                     selected="selected"
                   {% endif %}
                 >
                   {{ value }}
+                  {%- unless value.available %} - {{ 'products.product.unavailable' | t }}{% endunless %}
                 </option>
               {%- endfor -%}
             </select>

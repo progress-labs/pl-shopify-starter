@@ -28,6 +28,21 @@ body {
   @apply border-primary/10 bg-contrast text-primary/90 antialiased;
 }
 
+/* The forms plugin rings every focused field in its own blue. Use the store's color.
+   "html" outweighs the plugin, whose rules come later. */
+html :is(input, select, textarea):focus {
+  --tw-ring-color: var(--color-primary);
+}
+
+html :is(input:not([type='checkbox'], [type='radio']), select, textarea):focus {
+  border-color: var(--color-primary);
+}
+
+/* After a click the mark itself shows the choice: ring it for keyboards only. */
+html input:is([type='checkbox'], [type='radio']):focus:not(:focus-visible) {
+  box-shadow: none;
+}
+
 html {
   scroll-padding-top: 10rem;
 }

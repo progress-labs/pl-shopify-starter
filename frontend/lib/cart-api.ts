@@ -76,6 +76,16 @@ export function isAbortError(e: unknown): boolean {
   return e instanceof DOMException && e.name === 'AbortError'
 }
 
+/**
+ * The message to show for a refused add. Shopify describes a rejected gift
+ * card recipient as lists of messages by field instead of text.
+ */
+function descriptionText(description?: string | Record<string, string[]>) {
+  return typeof description === 'object'
+    ? Object.values(description).flat().join(' ')
+    : description
+}
+
 export async function addToCart({
   variantId,
   quantity = 1,
@@ -134,7 +144,7 @@ export async function addToCart({
     if (data.status) {
       // Shopify returns status property on error
       dispatchCartEvent('error', {
-        error: data.description ?? window.cartStrings.error,
+        error: descriptionText(data.description) ?? window.cartStrings.error,
         action: 'add'
       })
       return

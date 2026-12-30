@@ -56,7 +56,10 @@
         "frontend/islands/selling-plan-picker.ts",
         "frontend/islands/quantity-input.ts",
         "frontend/islands/product-recommendations.ts",
-        "frontend/islands/video-player.ts"
+        "frontend/islands/video-player.ts",
+        "frontend/islands/sticky-add-to-cart.ts",
+        "frontend/islands/gift-card-recipient.ts",
+        "frontend/islands/external-video.ts"
       ],
       "maxKb": 25
     },
@@ -67,7 +70,8 @@
         "frontend/lib/standard-events.ts",
         "frontend/islands/header-drawer.ts",
         "frontend/islands/newsletter-form.ts",
-        "frontend/islands/facet-filters.ts"
+        "frontend/islands/facet-filters.ts",
+        "frontend/islands/product-form.ts"
       ],
       "maxKb": 25
     },

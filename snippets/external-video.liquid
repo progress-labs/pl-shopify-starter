@@ -1,0 +1,35 @@
+{%- doc -%}
+  Renders a YouTube or Vimeo product video as its preview picture with a play
+  button. The player sits in a <template>, so nothing is fetched from YouTube
+  or Vimeo until the shopper presses play (external-video island).
+
+  @param {media} video - product media whose media_type is 'external_video'
+  @param {number} [index] - 0 loads the picture first, anything else lazily
+  @param {string} [sizes] - the picture's `sizes` attribute
+{%- enddoc -%}
+
+<external-video class="relative block size-full" client:visible>
+  {%- render 'responsive-image',
+    image: video.preview_image,
+    sizes: sizes,
+    index: index,
+    widths: '375, 550, 750, 1100, 1500, 1920',
+    class: 'size-full object-cover'
+  -%}
+  <button
+    type="button"
+    class="group/start absolute inset-0 flex size-full cursor-pointer items-center justify-center focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
+    aria-label="{{ 'accessibility.video.play' | t }}"
+  >
+    <span class="flex size-16 items-center justify-center rounded-full bg-black/60 text-white transition group-hover/start:bg-black/80">
+      {%- render 'icon', name: 'play' -%}
+    </span>
+  </button>
+  <template>
+    {{
+      video
+      | external_video_url: autoplay: '1', playsinline: '1'
+      | external_video_tag: class: 'absolute inset-0 size-full bg-black'
+    }}
+  </template>
+</external-video>

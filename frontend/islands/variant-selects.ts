@@ -10,11 +10,23 @@
  *     data-option-names (JSON array), data-currency
  *                                     - for the shopify:product:select event
  *
+ *   - data-ask-shopify {boolean}      - Set on products with over 250 variants
+ *
+ * Every radio button or <option> has data-option-value-id and
+ * data-available. "false" crosses it out: nothing with it can be bought,
+ * given the choices in the options before it. It can still be picked.
+ *
+ * Up to 250 variants, the list on the page says what is available. Liquid
+ * lists no more than that, so above it each choice is looked up through the
+ * Section Rendering API, with the same request that updates the price.
+ *
  * Expects a <script type="application/json"> child containing a trimmed
  * variants array emitted by blocks/variant-picker.liquid — only the fields
  * this island reads are serialized.
  */
+import { markAvailability, copyAvailability } from '@/lib/variant-availability'
 import { must } from '@/lib/dom'
+import { SectionCache } from '@/lib/section-rendering'
 import { captureException } from '@/lib/error-tracking'
 import type { ProductSelection } from '@/lib/standard-events'
 
@@ -37,7 +49,7 @@ export default class VariantSelects extends window.HTMLElement {
   currentVariant?: VariantData
   variantData?: VariantData[]
   #fetchController?: AbortController
-  #sectionCache = new Map<number, Document>()
+  #sectionCache = new SectionCache()
 
   constructor() {
     super()
@@ -50,12 +62,35 @@ export default class VariantSelects extends window.HTMLElement {
     this.toggleAddButton(true, '')
     this.removeErrorMessage()
 
+    if (this.asksShopify) {
+      void this.renderProductInfo()
+      return
+    }
+    markAvailability(this, this.getVariantData(), this.options)
+    this.applyVariant()
+    if (this.currentVariant) void this.renderProductInfo()
+  }
+
+  get asksShopify() {
+    return this.hasAttribute('data-ask-shopify')
+  }
+
+  /** The query that makes Shopify render the section for the current choice. */
+  get choiceQuery() {
+    if (!this.asksShopify) return `variant=${this.currentVariant?.id}`
+    const ids = Array.from(
+      this.querySelectorAll<HTMLElement>('input:checked, option:checked'),
+      ({ dataset }) => dataset.optionValueId
+    )
+    return `option_values=${ids.join(',')}`
+  }
+
+  applyVariant() {
     if (!this.currentVariant) {
       this.setUnavailable()
     } else {
       this.updateURL()
       this.updateVariantInput()
-      void this.renderProductInfo()
     }
     this.dispatchProductSelect()
   }
@@ -143,7 +178,7 @@ export default class VariantSelects extends window.HTMLElement {
   async renderProductInfo() {
     const sectionId = (this.dataset.originalSection ||
       this.dataset.section) as string
-    const variantId = this.currentVariant!.id
+    const query = this.choiceQuery
 
     // Abort any in-flight render — rapid variant switching must not let an
     // older response land last and show the wrong price.
@@ -151,20 +186,23 @@ export default class VariantSelects extends window.HTMLElement {
     this.#fetchController = new AbortController()
 
     try {
-      const html =
-        this.#sectionCache.get(variantId) ??
-        (await this.fetchSectionHtml(
-          sectionId,
-          variantId,
-          this.#fetchController.signal
-        ))
-      this.#sectionCache.set(variantId, html)
+      const html = await this.#sectionCache.fetch(
+        `${this.dataset.url}?${query}&section_id=${sectionId}`,
+        this.#fetchController.signal
+      )
 
       // The selection may have moved on while this response was in flight.
-      if (this.currentVariant?.id !== variantId) return
+      if (this.choiceQuery !== query) return
+
+      if (this.asksShopify) {
+        this.readVariantFromHtml(html, sectionId)
+        this.applyVariant()
+        if (!this.currentVariant) return
+      }
 
       this.updatePriceFromHtml(html, sectionId)
       this.updateSellingPlanFromHtml(html, sectionId)
+      this.updateGalleryFromHtml(html, sectionId)
       this.updateAddButtonState()
     } catch (e) {
       if (e instanceof DOMException && e.name === 'AbortError') return
@@ -172,16 +210,17 @@ export default class VariantSelects extends window.HTMLElement {
     }
   }
 
-  async fetchSectionHtml(
-    sectionId: string,
-    variantId: number,
-    signal: AbortSignal
-  ) {
-    const url = `${this.dataset.url}?variant=${variantId}&section_id=${sectionId}`
-    const response = await fetch(url, { signal })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
-    const text = await response.text()
-    return new window.DOMParser().parseFromString(text, 'text/html')
+  /** Shopify's answer lists the chosen variant, or nothing if there is none. */
+  readVariantFromHtml(html: Document, sectionId: string) {
+    const picker = must(
+      html,
+      `#ProductInfo-${sectionId} :is(variant-radios, variant-selects)`
+    )
+    this.variantData = JSON.parse(
+      must(picker, '[type="application/json"]').textContent
+    ) as VariantData[]
+    this.updateMasterId()
+    copyAvailability(this, picker)
   }
 
   /**
@@ -218,6 +257,20 @@ export default class VariantSelects extends window.HTMLElement {
     }
   }
 
+  updateGalleryFromHtml(html: Document, sectionId: string) {
+    const source = html.querySelector(
+      `#MainProduct-${sectionId} [data-product-gallery]`
+    )
+    const destination = document.querySelector(
+      `#MainProduct-${this.dataset.section} [data-product-gallery]`
+    )
+    if (!source || !destination) return
+    // Loaded with the first choice, and only on products with a gallery.
+    void import('@/lib/product-gallery').then(({ syncGallery }) => {
+      syncGallery(destination, source)
+    })
+  }
+
   updateAddButtonState() {
     this.toggleAddButton(
       !this.currentVariant!.available,
@@ -246,17 +299,10 @@ export default class VariantSelects extends window.HTMLElement {
   }
 
   setUnavailable() {
-    const productForm = document.getElementById(
-      `product-form-${this.dataset.section}`
+    this.toggleAddButton(true, window.variantStrings.unavailable)
+    this.priceElement(document, this.dataset.section as string)?.classList.add(
+      'invisible'
     )
-    const addButtonText = productForm?.querySelector<HTMLElement>(
-      '[name="add"] > span'
-    )
-    const price = this.priceElement(document, this.dataset.section as string)
-    if (addButtonText) {
-      addButtonText.textContent = window.variantStrings.unavailable
-    }
-    if (price) price.classList.add('invisible')
   }
 
   getVariantData(): VariantData[] {

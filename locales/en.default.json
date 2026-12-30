@@ -148,7 +148,21 @@
       "sold_out": "Sold out",
       "unavailable": "Unavailable",
       "product_variants": "Product variants",
-      "selling_plan_frequency": "{{ plan_group }} frequency"
+      "selling_plan_frequency": "{{ plan_group }} frequency",
+      "add_to_cart_title": "Add to cart: {{ title }}",
+      "choose_options": "Choose options",
+      "choose_options_title": "Choose options: {{ title }}",
+      "sticky_add_to_cart": "Add to cart bar"
+    },
+    "gift_card_recipient": {
+      "toggle": "Send this as a gift",
+      "legend": "Gift card recipient",
+      "email": "Recipient email",
+      "name": "Recipient name (optional)",
+      "message": "Message (optional)",
+      "message_hint": "Up to {{ count }} characters",
+      "send_on": "Send on (optional)",
+      "send_on_hint": "Up to {{ count }} days ahead. Leave blank to send it right away."
     }
   },
   "templates": {

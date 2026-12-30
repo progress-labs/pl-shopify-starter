@@ -1,0 +1,18 @@
+{% doc %}
+  Keeps a page out of Google. To switch it on for a product or collection,
+  turn on its "Hide from Google" metafield in the Shopify admin
+  (custom.hide_from_google, type True or false; add it once per store, see
+  README.md). The page still works and still shows in the store's own search.
+{% enddoc %}
+{%- liquid
+  assign hide_from_google = false
+  case request.page_type
+    when 'product'
+      assign hide_from_google = product.metafields.custom.hide_from_google.value
+    when 'collection'
+      assign hide_from_google = collection.metafields.custom.hide_from_google.value
+  endcase
+-%}
+{%- if hide_from_google == true -%}
+  <meta name="robots" content="noindex">
+{%- endif -%}

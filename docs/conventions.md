@@ -9,9 +9,13 @@ The code is the final word. When this page and the code disagree, follow the cod
 - [Islands](#islands)
 - [Events](#events)
 - [Styling](#styling)
+- [Product pages and cards](#product-pages-and-cards)
 - [Performance](#performance)
+- [Search engines](#search-engines)
 - [Accessibility checks](#accessibility-checks)
+- [CI](#ci)
 - [Built assets](#built-assets)
+- [Dependencies](#dependencies)
 - [Before you open a PR](#before-you-open-a-pr)
 
 ## Sections
@@ -238,7 +242,7 @@ Apps and agents don't listen for our `cart:*` events. They use Shopify's [standa
 - **No color pickers in sections, and no color schemes.** Merchants set four colors once in Theme settings > Colors (Light, Dark, Muted, Accent). A section that needs a background offers a `color_tone` select (Page background / Light / Dark / Muted / Accent), and buttons or badges a Light / Dark / Accent select, rendered with `{% render 'color-tone', tone: section.settings.color_tone %}` in the class list. Each tone pairs a `bg-*` token with a `text-on-*` token that `snippets/color-tokens.liquid` checks for 4.5:1 contrast, falling back to black or white, so editors can't publish unreadable text. Copy the select from `sections/four-column-grid.liquid`, or use the `t:general.color_tone.*` keys in new sections. Don't hard-code text colors (`text-[#221F1B]`) inside a section that has a tone: inherit, or use opacity.
 - No `<style>` blocks and no new stylesheets. The rare rule utilities can't express goes in `frontend/styles/components.css`.
 - Faded text goes no lower than 70% (`opacity-70`, `text-primary/70`) and form field borders no lower than 60% (`border-primary/60`): below that they fail WCAG contrast on light brands. Use tokens, not `white` or `black`, except over dark media. Error messages use `text-error`, which picks a red that passes on the store's page background. Never remove a focus style without replacing it, and give a visually hidden input's label a `peer-focus-visible:` outline.
-- States are CSS (`hover:`, `focus-visible:`, `group-hover:`), not JavaScript. Animate `transform` and `opacity`, not layout, and wrap motion in `motion-safe:`.
+- States are CSS (`hover:`, `focus-visible:`, `group-hover:`), not JavaScript. To style a box by the radio or checkbox in it, write `has-[input:checked]:`, not `has-checked:`: `:checked` also matches the chosen `<option>` of a dropdown, so a box with a dropdown always looks selected. Animate `transform` and `opacity`, not layout, and wrap motion in `motion-safe:`.
 - No CSS frameworks beyond what the theme already bundles.
 
 ### Dropdowns, menus and tooltips
@@ -284,11 +288,33 @@ A reusable block (a card, a media-with-text row) lays itself out by the width of
 - `.reveal` fades an element in as it scrolls into view. Theme settings > Animations > "Reveal sections on scroll" applies it to every section. Content already on screen at load is shown at once.
 - The sticky header is CSS only (`.sticky-header` in `components.css`). It hides while the shopper scrolls down and returns when they scroll up where scroll-state container queries are supported (Chrome 144+), and stays stuck everywhere else. It stays visible while it holds keyboard focus or an open menu.
 
+## Product pages and cards
+
+**Add to cart on cards.** Theme settings > Product cards turns it on for every card; it starts off. `snippets/card-add-to-cart.liquid` decides what a card gets:
+
+- One variant, in stock, no required subscription: "Add to cart".
+- Anything to choose first (options, a required subscription, a gift card): "Choose options", a link to the product page. Don't add a picker popup.
+- Sold out: a note, no button.
+
+Turn it on where shoppers already know what they want: refills, food, basics, small catalogs. Leave it off where most products have options, since nearly every card would only say "Choose options", or where shoppers need the product page to decide or to personalize. `product-form` allows one add at a time across the page, because a second would cancel the first one's request.
+
+**Variant picker.** Options that can't be bought are crossed out and can still be picked, so shoppers can see their photo and price. An option counts as available when something with it, and with the choices in the options before it, is in stock. That is Liquid's `product_option_value.available`, and `frontend/lib/variant-availability.ts` follows the same rule, so put the option shoppers care most about first in the Shopify admin.
+
+- Up to 250 variants, the browser works this out from the list on the page.
+- Liquid never lists more than 250 variants. Above that, the page lists only the chosen one (`data-ask-shopify`), and each choice is looked up with `?option_values=` through the Section Rendering API, in the request that already updates the price.
+- Don't loop over `product.variants` anywhere else to decide what exists. Use `product.options_with_values`, and `product.variants_count` for the count.
+
+**Gallery.** The chosen variant's photo comes first. The Product media block's "Show the chosen variant's photo first" setting turns that off for stores whose gallery order matters more. Liquid sets the order and `frontend/lib/product-gallery.ts` applies it, matching items by `data-media-id`: keep that attribute, and `data-product-gallery` on the wrapper, when you restyle the gallery. Videos show their preview picture and load the player on click, including YouTube and Vimeo ones (`snippets/external-video.liquid`).
+
+**Sticky add to cart.** A Product information section setting, off by default. The bar submits the page's own form and copies what it shows from the page. Render anything with `position: fixed` beside the `<section>`, not inside it: "Reveal sections on scroll" animates that element, and fixed doesn't escape an animated parent.
+
+**Gift cards.** The recipient fields are line item properties with names Shopify looks for. Don't translate or rename them.
+
 ## Performance
 
 Speed is part of every section, not a later pass.
 
-**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
+**Loading.** Only the first section loads media eagerly (`index: section.index0` on `responsive-image`). Collection and search grids are the exception: their first four product images load eagerly, because four fit in the top row on a wide screen. Every image gets `widths` (the snippet has a full-bleed default) and a `sizes` that matches its rendered width at each breakpoint, such as `'(min-width: 1024px) 50vw, 100vw'` for a half-width image.
 
 **Video.** Render Shopify-hosted video with `snippets/video-player.liquid`, never a hand-written `<video autoplay>`. It shows a picture first, sized and lazy loaded like any other image, so pass it `index` and `sizes`. The video file downloads only when it plays. Offer the `video_playback` setting (copy it from `sections/content-spotlight.liquid`): "Play automatically" starts near the viewport, muted, with a pause button, pauses while it's scrolled away, and stays paused under `prefers-reduced-motion` (WCAG 2.2.2); "Play on click" waits for the visitor and suits longer clips or ones with sound.
 
@@ -306,6 +332,28 @@ The same check follows static imports in the build. `pages` caps the total JavaS
 
 **Fonts.** `layout/theme.liquid` preloads the body font and, only when it differs, the heading font. Don't add more font preloads: each one competes with the LCP image. Fonts come from the store's own domain (`/cdn/fonts`), so they need no preconnect.
 
+## Search engines
+
+The theme covers the technical side by default. Titles, descriptions and content are the store's job.
+
+| Page                                     | Structured data (JSON-LD)                                                      | Where                             |
+| :--------------------------------------- | :----------------------------------------------------------------------------- | :-------------------------------- |
+| Home                                     | `OnlineStore` (logo, social profiles, return policy) and `WebSite` (site name) | `snippets/store-data.liquid`      |
+| Product                                  | `ProductGroup` with a `Product` and `Offer` per variant, or a single `Product` | `snippets/product-data.liquid`    |
+| Article                                  | `BlogPosting`                                                                  | `snippets/article-data.liquid`    |
+| Product, collection, blog, article, page | `BreadcrumbList`                                                               | `snippets/breadcrumb-data.liquid` |
+
+- `snippets/meta-tags.liquid` sets the sharing tags and the robots tag: search results, the cart and 404 pages are `noindex`, everything else allows large image previews. Gift card pages set their own `noindex`.
+- Render each structured data snippet once per page. A new product section renders `product-data`; never write a second block by hand. Check first that an app isn't adding its own.
+- Every fact in structured data must be visible on the page. That's why star ratings are behind Theme settings > Search engines, off by default, and why the testimonial and review sections (typed in by the store) have none: Google bars stores from marking up reviews of themselves.
+- Give each page one `h1`: `heading_level` or `heading_tag` in the template. The home page's is the logo. `scripts/structured-data.test.mjs` checks the templates and that every snippet is valid JSON.
+- Pass `alt` to `responsive-image` for pictures that show the product, as the media gallery does, so a missing alt text falls back to the product's name.
+- Left out on purpose, because Google dropped or doesn't use them: `FAQPage`, `HowTo`, the sitelinks search box (`SearchAction`), product lists on collection pages.
+- Shopify handles these, so don't add them: `hreflang` tags, the sitemap, canonical URLs for filtered, sorted and paginated collections, `robots.txt` and `llms.txt`. To hide one product or collection from Google, turn on its "Hide from Google" metafield (`snippets/hide-from-google.liquid`); its `noindex` wins over the robots tag above.
+- Shipping rates aren't in Liquid. For delivery and return details in Google's listings, set them in Merchant Center or Search Console.
+
+After changing any of this, test a public page with Google's [Rich Results Test](https://search.google.com/test/rich-results).
+
 ## Apps
 
 Third-party apps are where real stores get slow, so the theme accepts apps in one way only: **app blocks and app embeds, never script injection.**
@@ -320,7 +368,7 @@ Third-party apps are where real stores get slow, so the theme accepts apps in on
 
 ## Accessibility checks
 
-The **Accessibility** CI job pushes each PR's theme to a staging store as an unpublished theme, scans it with [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.2 A and AA, and deletes the theme when it's done. It fails on `critical` and `serious` violations and lists the rest as warnings in the job summary; the full report is uploaded as the `a11y-report` artifact.
+The **Accessibility** CI job pushes each PR's theme to a staging store as an unpublished theme, scans it with [axe-core](https://github.com/dequelabs/axe-core) against WCAG 2.2 A and AA, and deletes the theme when it's done. It starts after the Verify job passes. It fails on `critical` and `serious` violations and lists the rest as warnings in the job summary; the full report is uploaded as the `a11y-report` artifact.
 
 **What it scans** is in `a11y.config.json`: one entry per template, at desktop (1280px) and mobile (375px), plus opened states (the cart drawer and the mobile menu). Pages whose URL depends on the store's content, such as a product or an article, use `from` and `link`: the scanner opens `from` and follows the first link matching the `link` selector. Before scanning, it adds a product to the cart so the cart page and drawer show line items.
 
@@ -330,7 +378,7 @@ The **Accessibility** CI job pushes each PR's theme to a staging store as an unp
 
 **Run it locally** against `npm run dev`: `npm run a11y -- --base-url http://127.0.0.1:9292`. The first run may need `npx playwright install chromium`.
 
-**Setup.** The job skips, green with a notice, until these repository secrets exist (Settings > Secrets and variables > Actions). Fork PRs don't get secrets, so they always skip. The commented-out Lighthouse job in `ci.yml` uses the same three.
+**Setup.** The job doesn't start until you do both of these in Settings > Secrets and variables > Actions: add the secrets below, and under **Variables** add `A11Y_ENABLED` with the value `true`. The variable is needed because a job can't look for secrets before it starts. If it's on and the secrets are missing, the job fails. Fork PRs don't get secrets, so it never runs for them. The commented-out Lighthouse job in `ci.yml` uses the same three.
 
 | Secret              | Value                                                                                                                        |
 | :------------------ | :--------------------------------------------------------------------------------------------------------------------------- |
@@ -342,15 +390,36 @@ Use a staging store, never a client's live store. It needs at least one product,
 
 Automated checks catch roughly a third of WCAG failures. They don't replace a keyboard and screen-reader pass (step 6 below).
 
+## CI
+
+GitHub Actions minutes cost money in private repos, so `.github/workflows/ci.yml` does each thing once:
+
+| When            | What runs                                                                                                                                         |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Push to a PR    | **Verify**: build, typecheck, tests, lint, format, build output, size budgets and Theme Check, in one job. Then **Accessibility**, if it's set up |
+| Merge to `main` | **Production build branch** only                                                                                                                  |
+
+- **Run `npm run check` before pushing**, and push finished work in one go. Every push to an open PR runs Verify again.
+- **Checks don't run again on merge.** Two PRs can each pass and still break together, so if another PR merged first, bring the branch up to date with `main` and let its checks pass again before merging.
+- **Never push straight to `main`**: nothing checks it, and it goes to the store's connected theme.
+
 ## Built assets
 
 Build output is never committed on a feature branch or to `main`. That covers `assets/*.min.*`, `assets/.vite/` and the generated `snippets/vite-tag.liquid` and `snippets/island-preload.liquid`, all of which are gitignored. `npm run dev` and `npm run build` write them locally, and the Verify job fails if any of them is committed.
 
-When a PR merges, the **Production build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `production-build` branch. Shopify's GitHub integration tracks `production-build`, not `main`, so a store only ever gets a build of reviewed, green code.
+When a PR merges, the **Production build branch** CI job (`scripts/build-theme-branch.sh`) builds `main` and commits the result to the `production-build` branch. Shopify's GitHub integration tracks `production-build`, not `main`, so a store only gets builds of what's on `main`. This job doesn't run the checks again: they ran on the PR (see [CI](#ci)).
 
 Shopify commits to `production-build` too, whenever someone edits the connected theme in the theme editor or the code editor. The build job merges `main` into the branch and never force-pushes, so those edits are kept. Where `main` changed the same lines, `main` wins. The **Theme editor sync** workflow (`.github/workflows/theme-editor-sync.yml`) opens a "Sync theme edits from Shopify" PR into `main` for every such edit, and later edits are added to that PR while it's open. Merge it promptly to keep `main` and the live theme in step. Never commit to `production-build` by hand, and never point a store at `main`: it has no built assets.
 
 To connect a store, follow [Connecting a store](../README.md#connecting-a-store) in the README.
+
+## Dependencies
+
+`.npmrc` sets `min-release-age=3`: when you add or update a package, npm only picks versions published at least three days ago, so a hacked release has time to be caught. `npm ci` still installs exactly what `package-lock.json` says.
+
+The setting needs npm 11.10 or later, and older versions ignore it. `engines` in `package.json` makes them warn. If you see that warning, use a newer npm for the install: `npx npm@11 install <package>`.
+
+For an urgent security fix that is newer than three days, check the release yourself, then install it with `--min-release-age=0` and say so in the PR.
 
 ## Before you open a PR
 
@@ -362,5 +431,5 @@ Say in the PR what you ran and what you saw, and say so if you couldn't run a st
 4. `npm run dev`, add the section to a template, and look at it at 375px and 1440px wide.
 5. In the theme editor: add the section from "Add section", change every setting, add, remove and reorder blocks, and clear every optional setting.
 6. For islands: check it hydrates when its directive fires with no console errors, works with the keyboard alone, and still works after the editor re-renders the section.
-7. If you added a template, drawer or modal, add it to `a11y.config.json` (see [Accessibility checks](#accessibility-checks)). When the store secrets are set, the Accessibility job must pass.
-8. In DevTools: only the first section's image is eager, nothing shifts as images load, and no island module loads before its directive fires.
+7. If you added a template, drawer or modal, add it to `a11y.config.json` (see [Accessibility checks](#accessibility-checks)). When the Accessibility job is turned on, it must pass.
+8. In DevTools: only the first section's image is eager (the first four products in a collection or search grid), nothing shifts as images load, and no island module loads before its directive fires.
