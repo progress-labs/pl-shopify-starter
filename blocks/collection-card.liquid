@@ -1,5 +1,6 @@
 {% doc %}
-  Renders a collection card
+  Renders a collection card. A card whose collection is missing (none picked,
+  deleted or unpublished) shows in the theme editor and not on the storefront.
 
   @param {string} [sizes] - forwarded to the image block; set from grid contexts
 {% enddoc %}
@@ -8,18 +9,20 @@
   assign card_collection = block.settings.collection
 -%}
 
-{%- # @container: narrow slots get a squarer image and tighter spacing. -%}
-<div class="@container relative" {{ block.shopify_attributes }}>
-  <a href="{{ card_collection.url }}" class="absolute inset-0 overflow-hidden">
-    <span class="sr-only">{{ card_collection.title }}</span>
-  </a>
-  <div class="grid gap-2 @2xs:gap-4">
-    <div class="aspect-square overflow-hidden rounded bg-primary/5 @2xs:aspect-[3/2]">
-      {%- content_for 'block', type: 'image', id: 'image', sizes: sizes -%}
+{%- if card_collection != blank or request.design_mode or request.visual_preview_mode -%}
+  {%- # @container: narrow slots get a squarer image and tighter spacing. -%}
+  <div class="@container relative" {{ block.shopify_attributes }}>
+    <a href="{{ card_collection.url }}" class="absolute inset-0 overflow-hidden">
+      <span class="sr-only">{{ card_collection.title }}</span>
+    </a>
+    <div class="grid gap-2 @2xs:gap-4">
+      <div class="aspect-square overflow-hidden rounded bg-primary/5 @2xs:aspect-[3/2]">
+        {%- content_for 'block', type: 'image', id: 'image', sizes: sizes -%}
+      </div>
+      {%- content_for 'block', type: 'heading', id: 'heading' -%}
     </div>
-    {%- content_for 'block', type: 'heading', id: 'heading' -%}
   </div>
-</div>
+{%- endif -%}
 
 {% schema %}
 {
