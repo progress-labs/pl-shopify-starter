@@ -1,2 +1,13 @@
-{% # Section Rendering API shim — fetched by the cart islands to re-render the header cart icon/count after cart updates. Not merchant-facing; do not delete. %}
+{% comment %}
+  README
+  @category: Code: Cart
+  @title: Cart icon
+
+  Lets the header's cart icon and item count refresh. The cart islands fetch this
+  section through Shopify's Section Rendering API after each cart update.
+
+  Not placed on a page and has no settings. Don't delete it: the count would stop
+  updating. The markup is in `snippets/cart-icon-bubble.liquid`.
+{% endcomment %}
+
 {%- render 'cart-icon-bubble' -%}

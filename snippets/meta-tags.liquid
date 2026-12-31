@@ -1,3 +1,16 @@
+{% doc %}
+  @category: Code: Search engines
+  @title: Meta tags
+
+  @description
+  The page's robots, social sharing (Open Graph) and X card tags. Rendered once
+  in the layout's `<head>`.
+
+  The sharing picture is the page's own image, then the one from Online Store >
+  Preferences, then the cover image from Settings > Brand. Search results, the
+  cart and missing pages are kept out of Google.
+{% enddoc %}
+
 {%- liquid
   assign og_title = page_title | default: shop.name
   assign og_url = canonical_url | default: request.origin

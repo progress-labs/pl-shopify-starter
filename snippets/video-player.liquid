@@ -1,32 +1,36 @@
-{%- comment -%}
-  Renders a Shopify-hosted video inside the <video-player> island, behind a
+{% doc %}
+  @category: Code: Images and video
+  @title: Video player
+
+  @description
+  Renders a Shopify-hosted video inside the `video-player` island, behind a
   picture. The picture is what loads with the page, in a size that fits the
   screen and lazily unless index is 0. It's hidden once the video has a frame
-  to show. The <video> has preload="none", so none of the file downloads
+  to show. The `<video>` has `preload="none"`, so none of the file downloads
   before it plays.
 
-  playback decides when that is:
-  - 'auto' (default): when the island hydrates (client:visible, so near the
+  `playback` decides when that is:
+
+  - 'auto' (default): when the island hydrates (`client:visible`, so near the
     viewport). Muted and looping, with a pause control that is always shown
     (WCAG 2.2.2: moving content that lasts over five seconds needs a way to
     stop it). Stays on the picture when the visitor prefers reduced motion.
   - 'click': when the visitor presses play. Plays once, with sound, then
     returns to the picture.
 
-  Accepts:
-  - video {Object} Shopify video object (required)
-  - playback {String} 'auto' or 'click' (optional, default 'auto')
-  - poster {Object} Picture shown until the video plays (optional, default is the video's own preview image)
-  - index {Number} section.index0; 0 loads the picture first, anything else lazily (optional)
-  - sizes {String} The picture's `sizes` attribute (optional, default '100vw')
-  - class {String} Classes for the <video-player> element; it must be positioned (required)
-  - video_class {String} Classes for the <video> element (optional)
-  - aspect_ratio {Boolean} Set the video's own aspect ratio inline (optional, default true)
-  - controls_class {String} Classes for the controls wrapper (optional)
-  - mute {Boolean} Show the mute button as well as play/pause (optional, default true; always shown with 'click')
-  - start_button {Boolean} With 'click', cover the picture with a large play button (optional, default true). Turn it off where text sits on top of the picture; the small play button starts the video instead
+  @param {video} video - The Shopify video to play.
+  @param {string} [playback] - 'auto' or 'click'. Defaults to 'auto'.
+  @param {image} [poster] - Picture shown until the video plays. Defaults to the video's own preview image.
+  @param {number} [index] - Usually section.index0. 0 loads the picture first, anything else lazily.
+  @param {string} [sizes] - The picture's `sizes` attribute. Defaults to '100vw'.
+  @param {string} class - Classes for the video-player element, which must be positioned.
+  @param {string} [video_class] - Classes for the video element.
+  @param {boolean} [aspect_ratio] - Sets the video's own aspect ratio inline. Defaults to true.
+  @param {string} [controls_class] - Classes for the controls wrapper.
+  @param {boolean} [mute] - Shows the mute button as well as play and pause. Defaults to true, and always shown with 'click'.
+  @param {boolean} [start_button] - With 'click', covers the picture with a large play button. Defaults to true. Turn it off where text sits on top of the picture; the small play button starts the video instead.
 
-  Usage:
+  @example
   {% render 'video-player',
     video: section.settings.video,
     playback: section.settings.video_playback,
@@ -37,7 +41,7 @@
     video_class: 'block w-full object-cover',
     controls_class: 'absolute inset-x-0 bottom-0 flex items-center justify-between bg-black/40 px-4 py-3'
   %}
-{%- endcomment -%}
+{% enddoc %}
 
 {%- liquid
   assign picture = poster | default: video.preview_image

@@ -1,13 +1,20 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Text and buttons
+  @title: Button
+
+  @description
   Displays a button or link.
 
-  @param {string} content
-  @param {string} [href]
-  @param {string} [type]
-  @param {string} [variant]
-  @param {string} [size]
-  @param {string} [shopify_attributes]
-{%- enddoc -%}
+  @param {string} content - The label. Nothing renders when it's blank.
+  @param {string} [href] - Where it goes. With it the result is a link, without it a button.
+  @param {string} [type] - The button's type, such as 'submit'. Ignored for links.
+  @param {string} [variant] - 'link' for plain text without a background. Leave out for the filled style.
+  @param {string} [size] - 'lg' for larger text.
+  @param {string} [shopify_attributes] - Pass block.shopify_attributes so the theme editor can select it.
+
+  @example
+  {% render 'button', content: 'Shop all', href: routes.all_products_collection_url %}
+{% enddoc %}
 
 {%- liquid
   assign button_tag = 'button'

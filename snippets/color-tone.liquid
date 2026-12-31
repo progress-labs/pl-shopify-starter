@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Theme setup
+  @title: Color tone
+
+  @description
   Outputs the background and text classes for a color tone chosen in a
   section or block setting. Use it instead of free color pickers: every tone
   maps to a theme color with a contrast-checked text color (see color-tokens).
@@ -10,7 +14,7 @@
 
   @example
   <div class="{% render 'color-tone', tone: section.settings.color_tone %} py-12">
-{%- enddoc -%}
+{% enddoc %}
 
 {%- case tone -%}
   {%- when 'light' -%}

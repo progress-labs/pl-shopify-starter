@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Search and filters
+  @title: Filters and sorting
+
+  @description
   Storefront filtering and sorting for a collection or search results page:
   a GET form with one disclosure per filter, a sort select, and removable
   chips for the active filters. Works without JavaScript; the
@@ -14,7 +18,7 @@
   @param {boolean} [enable_filtering] - show filters (default true)
   @param {boolean} [enable_sorting] - show the sort select (default true)
   @param {string} [terms] - search terms, kept as hidden fields on the search page
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign show_filters = true

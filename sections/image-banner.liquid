@@ -1,39 +1,37 @@
-{%- comment -%}
+{% comment %}
   README
-  Media Billboard — Full-screen hero banner with background media and overlaid content.
+  @category: Banners
+  @title: Media billboard
 
-  Displays a full-viewport-height background image or video with text content
-  overlaid on top. Content position is configurable on both vertical (top,
-  center, bottom) and horizontal (left, center, right) axes. Text alignment
-  follows the horizontal position. Includes an optional dark overlay with
-  adjustable opacity for text contrast. The CTA supports button or text link
-  styles. Video uses the <video-player> island with play/pause and mute
-  controls positioned opposite the content.
+  Full-screen image or video with text and a button on top. Place the content at
+  the top, center or bottom, and left, center or right; the text lines up to
+  match. Turn on the dark overlay, or the frosted card, when the text is hard to
+  read over the image.
 
-  Section settings:
-  | Setting             | Type         | Required |
-  |---------------------|--------------|----------|
-  | image               | image_picker | No       |
-  | video               | video        | No       |
-  | video_playback      | select       | No       |
-  | eyebrow             | text         | No       |
-  | heading             | inline_richtext | No    |
-  | description         | textarea     | No       |
-  | text_tone           | select       | No       |
-  | vertical_position   | select       | No       |
-  | horizontal_position | select       | No       |
-  | button_style        | select       | No       |
-  | button_label        | text         | No       |
-  | button_link         | url          | No       |
-  | button_tone         | select       | No       |
-  | overlay_enable      | checkbox     | No       |
-  | overlay_opacity     | range        | No       |
-  | content_style       | select       | No       |
-  | heading_tag         | select       | No       |
+  It comes with two presets: **Media billboard**, and **Hero banner**, which uses
+  the frosted card and an H1 heading for the top of the home page.
 
-  The "Hero banner" preset uses the frosted-glass card content style and an
-  H1 (it replaced the old hero-banner section).
-{%- endcomment -%}
+  **For developers:** video uses the `video-player` island, with its controls
+  placed opposite the content.
+
+  @field image | image_picker | Image. Use a landscape image at least 2000px wide. Also used as the video poster frame when a video is set. Set a focal point on the image to choose what stays in frame on phones.
+  @field video | video | Video. When set, the video replaces the image, which shows until the video plays. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast.
+  @field video_playback | select | Playback. Play automatically suits short, silent clips: it plays muted on a loop, with a pause button, and stays paused for visitors who turn on reduced motion. Play on click shows the picture first and doesn't download the video until someone presses play. It then plays once, with sound. Options: Play automatically or Play on click.
+  @field eyebrow | text | Eyebrow. Optional small text above the heading.
+  @field heading | inline_richtext | Heading. The main line of text.
+  @field description | textarea | Description. A short paragraph under the heading.
+  @field text_tone | select | Text color. Uses the Light or Dark color from Theme settings > Colors. Turn on the overlay if the text is hard to read over your image. Options: Light or Dark.
+  @field vertical_position | select | Vertical position. Where the content sits, top to bottom. Options: Top, Center or Bottom.
+  @field horizontal_position | select | Horizontal position. Where the content sits, side to side. The text lines up to match. Options: Left, Center or Right.
+  @field button_style | select | Button style. A filled button or an underlined link. Options: Button or Text link.
+  @field button_label | text | Button label. Leave blank to hide the button.
+  @field button_link | url | Button link. Where the button goes.
+  @field button_tone | select | Button color. Options: Light, Dark or Accent.
+  @field overlay_enable | checkbox | Enable overlay. Add a dark overlay on the media for better text contrast.
+  @field overlay_opacity | range | Overlay opacity. How dark the overlay is, as a percentage.
+  @field content_style | select | Content style. A frosted card keeps text readable over busy images. Options: Plain or Frosted card.
+  @field heading_tag | select | Heading level. Use H1 only when this banner holds the page's main title, usually the first section on the home page. Options: H1 or H2.
+{% endcomment %}
 
 {%- liquid
   assign vertical = section.settings.vertical_position

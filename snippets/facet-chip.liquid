@@ -1,10 +1,14 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Search and filters
+  @title: Active filter
+
+  @description
   One active filter, as a link that removes it. Used by the facets snippet.
 
   @param {string} url - the filter value's url_to_remove
   @param {string} label - what is filtered on, e.g. "Red" or "$10.00 to $50.00"
   @param {string} filter_label - the filter's name, e.g. "Color"
-{%- enddoc -%}
+{% enddoc %}
 {%- liquid
   assign safe_filter = filter_label | escape
   assign safe_label = label | escape_once

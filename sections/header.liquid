@@ -1,3 +1,21 @@
+{% comment %}
+  README
+  @category: Header and footer
+  @title: Header
+
+  The logo, menu, search, account and cart icons at the top of every page. The
+  logo and menu are fixed blocks: select them in the theme editor to change them.
+  The logo image comes from Settings > Brand in the Shopify admin.
+
+  **For developers:** the sticky header is CSS only (`.sticky-header` in
+  `frontend/styles/components.css`). It hides while the shopper scrolls down and
+  comes back when they scroll up, in browsers with scroll-state container queries.
+  Elsewhere it stays stuck to the top.
+
+  @field enable_sticky_header | checkbox | Enable sticky header. Header shows on the screen as customers scroll up.
+  @field customer_account_menu | link_list | Customer account menu. Links in the account sheet shoppers open from the account icon. Use the same menu as your customer account pages.
+{% endcomment %}
+
 {%- liquid
   assign container_class = 'bg-contrast/80 text-primary'
 -%}

@@ -1,10 +1,17 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Text and buttons
+  @title: Text
+
+  @description
   Displays a block of text content.
 
-  @param {string} content
-  @param {string} [size]
-  @param {string} [shopify_attributes]
-{%- enddoc -%}
+  @param {string} content - The text, as HTML from a richtext setting.
+  @param {string} [size] - 'lg' for larger text.
+  @param {string} [shopify_attributes] - Pass block.shopify_attributes so the theme editor can select it.
+
+  @example
+  {% render 'text', content: block.settings.text %}
+{% enddoc %}
 
 <div
   class="data-[size=lg]:text-lead"

@@ -1,29 +1,29 @@
-{%- comment -%}
+{% comment %}
   README
-  Testimonials — Social proof section displaying customer review cards.
+  @category: Social proof
+  @title: Testimonials
 
-  Displays a centered heading and subheading with a row of testimonial cards
-  beneath. Each card includes a star rating, quote, attribution, and a colored
-  badge that links to a product. Desktop shows cards in a row; mobile stacks
-  them vertically.
+  Centered heading and subheading above a row of customer quotes. Each card has
+  stars, a quote, a name and a colored badge that can link to a product. On phones
+  the cards stack.
 
-  Section settings:
-  | Setting          | Type     | Required |
-  |------------------|----------|----------|
-  | heading          | inline_richtext | No |
-  | subheading       | textarea | No       |
-  | color_tone       | select   | No       |
+  You write the quotes here. They don't come from a reviews app.
 
-  Block settings (testimonial_card):
-  | Setting         | Type     | Required |
-  |-----------------|----------|----------|
-  | rating          | text     | No       |
-  | quote           | textarea | No       |
-  | attribution     | text     | No       |
-  | badge_label     | text     | No       |
-  | badge_tone      | select   | No       |
-  | badge_product   | product  | No       |
-{%- endcomment -%}
+  Each **Testimonial card** block has these settings:
+
+  | Setting | What it does |
+  | --- | --- |
+  | `rating` | Number of stars |
+  | `quote` | What the customer said |
+  | `attribution` | Who said it |
+  | `badge_label` | Text of the badge. Leave blank to hide it |
+  | `badge_tone` | Color of the badge |
+  | `badge_product` | The product the badge links to |
+
+  @field heading | inline_richtext | Heading. The main line of text.
+  @field subheading | textarea | Subheading. A short line under the heading.
+  @field color_tone | select | Background color. Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+{% endcomment %}
 
 <div
   id="Testimonials-{{ section.id }}"

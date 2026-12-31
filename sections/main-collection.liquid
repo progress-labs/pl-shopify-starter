@@ -1,15 +1,18 @@
-{%- comment -%}
-  Section: Collection products
-  The collection's product grid with storefront filtering and sorting. Filters
-  come from the Search & Discovery app in the Shopify admin. The facet-filters
-  island updates the grid in place; without it the form still submits.
+{% comment %}
+  README
+  @category: Page templates
+  @title: Collection products
 
-  Section settings:
-  | Setting          | Type     | Required |
-  |------------------|----------|----------|
-  | enable_filtering | checkbox | No       |
-  | enable_sorting   | checkbox | No       |
-{%- endcomment -%}
+  The collection's product grid, 12 to a page, with filters and sorting. Filters
+  come from the Search & Discovery app in the Shopify admin; one only shows here
+  once it's added there.
+
+  **For developers:** the `facet-filters` island updates the grid in place. Without
+  it the form still submits.
+
+  @field enable_filtering | checkbox | Show filters. Shows the filters set up in Search & Discovery.
+  @field enable_sorting | checkbox | Show sorting. Shows the sort menu.
+{% endcomment %}
 
 {%- liquid
   assign prefetch_urls = ''

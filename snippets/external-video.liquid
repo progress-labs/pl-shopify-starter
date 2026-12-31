@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Images and video
+  @title: YouTube and Vimeo video
+
+  @description
   Renders a YouTube or Vimeo product video as its preview picture with a play
   button. The player sits in a <template>, so nothing is fetched from YouTube
   or Vimeo until the shopper presses play (external-video island).
@@ -6,7 +10,7 @@
   @param {media} video - product media whose media_type is 'external_video'
   @param {number} [index] - 0 loads the picture first, anything else lazily
   @param {string} [sizes] - the picture's `sizes` attribute
-{%- enddoc -%}
+{% enddoc %}
 
 <external-video class="relative block size-full" client:visible>
   {%- render 'responsive-image',

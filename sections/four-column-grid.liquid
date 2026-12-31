@@ -1,29 +1,26 @@
-{%- comment -%}
+{% comment %}
   README
-  Four Column Grid — Content grid with image, heading, description, and link per column.
+  @category: Content
+  @title: Four column grid
 
-  Displays up to 4 columns in a row on desktop, stacked on mobile. Each column
-  has a centered image, heading, description, and a link. Links can be styled
-  as either underlined text links or filled pill buttons at the section level.
-  Background and button colors are Light/Dark/Muted/Accent presets that map
-  to the theme colors (see snippets/color-tone.liquid).
+  Up to four columns in a row on desktop, stacked on phones. Each column has a
+  centered image, heading, description and link. The link style and color are set
+  once for all columns.
 
-  Section settings:
-  | Setting          | Type   | Required |
-  |------------------|--------|----------|
-  | color_tone       | select | No       |
-  | link_style       | select | No       |
-  | button_tone      | select | No       |
+  Each **Column** block has these settings:
 
-  Block settings (column):
-  | Setting     | Type         | Required |
-  |-------------|--------------|----------|
-  | image       | image_picker | No       |
-  | heading     | inline_richtext | No    |
-  | description | textarea     | No       |
-  | link_label  | text         | No       |
-  | link_url    | url          | No       |
-{%- endcomment -%}
+  | Setting | What it does |
+  | --- | --- |
+  | `image` | Shown as a small square, so a square image at least 224px wide works best |
+  | `heading` | The column's heading |
+  | `description` | A short paragraph |
+  | `link_label` | Text of the link. Leave blank to hide it |
+  | `link_url` | Where the link goes |
+
+  @field color_tone | select | Background color. Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+  @field link_style | select | Link style. An underlined link or a filled button, for every column. Options: Text link or Button.
+  @field button_tone | select | Button color. Used when the link style is Button. Options: Light, Dark or Accent.
+{% endcomment %}
 
 <div
   id="FourColumnGrid-{{ section.id }}"

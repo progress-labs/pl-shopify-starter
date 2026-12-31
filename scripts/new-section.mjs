@@ -6,7 +6,7 @@
  *   npm run new:section <name> [--island] [--block]
  *
  * Writes:
- *   sections/<name>.liquid           header comment, media through the
+ *   sections/<name>.liquid           documentation, media through the
  *                                    responsive-image snippet (eager only
  *                                    for section.index0 == 0), grouped
  *                                    schema and a preset
@@ -86,30 +86,15 @@ function sectionLiquid({ name, island, block }) {
   const snake = toSnake(name)
   const t = (key) => `t:sections.${snake}.${key}`
 
-  const settingsRows = [
-    ['heading', 'inline_richtext'],
-    ['image', 'image_picker'],
-    ['color_tone', 'select']
-  ]
-  const width = Math.max(...settingsRows.map(([id]) => id.length), 7)
-  const typeWidth = 15
-  const row = (a, b, c) =>
-    `  | ${a.padEnd(width)} | ${b.padEnd(typeWidth)} | ${c.padEnd(8)} |`
-  const table = [
-    row('Setting', 'Type', 'Required'),
-    `  |${'-'.repeat(width + 2)}|${'-'.repeat(typeWidth + 2)}|${'-'.repeat(10)}|`,
-    ...settingsRows.map(([id, type]) => row(id, type, 'No'))
-  ].join('\n')
-
   const notes = []
   if (island) {
     notes.push(
-      `  Uses the <${name}> island (frontend/islands/${name}.ts), hydrated when visible.`
+      `**For developers:** uses the \`${name}\` island (\`frontend/islands/${name}.ts\`), hydrated when visible.`
     )
   }
   if (block) {
     notes.push(
-      `  Renders theme blocks (the ${name}-item block by default) with content_for 'blocks'.`
+      `Its content is made of blocks. It starts with three ${toTitle(name)} item blocks.`
     )
   }
 
@@ -185,16 +170,20 @@ function sectionLiquid({ name, island, block }) {
     ]
   }
 
-  return `{%- comment -%}
-  Section: ${toTitle(name)}
+  return `{% comment %}
+  README
+  @category: Content
+  @title: ${toTitle(name)}
+
   TODO: one line on what this section is for.
 
   TODO: describe the layout, behaviour and any decision a future editor
   would otherwise have to rediscover.
-${notes.length ? `\n${notes.join('\n')}\n` : ''}
-  Section settings:
-${table}
-{%- endcomment -%}
+${notes.map((note) => `\n  ${note}\n`).join('')}
+  @field heading | inline_richtext | Heading. TODO: what it's for. Leave blank to hide it.
+  @field image | image_picker | Image. Set a focal point on the image to choose what stays in frame on phones.
+  @field color_tone | select | Color. Colors come from Theme settings > Colors. Text color is picked automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+{% endcomment %}
 
 <div
   id="${toPascal(name)}-{{ section.id }}"

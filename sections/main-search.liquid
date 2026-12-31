@@ -1,15 +1,17 @@
-{%- comment -%}
-  Section: Search results
-  Search box and product results, with storefront filtering and sorting (from
-  the Search & Discovery app). The facet-filters island updates results in
-  place; without it the form still submits.
+{% comment %}
+  README
+  @category: Page templates
+  @title: Search results
 
-  Section settings:
-  | Setting          | Type     | Required |
-  |------------------|----------|----------|
-  | enable_filtering | checkbox | No       |
-  | enable_sorting   | checkbox | No       |
-{%- endcomment -%}
+  Search box and product results, with filters and sorting. Filters come from the
+  Search & Discovery app in the Shopify admin.
+
+  **For developers:** the `facet-filters` island updates results in place. Without
+  it the form still submits.
+
+  @field enable_filtering | checkbox | Show filters. Shows the filters set up in Search & Discovery.
+  @field enable_sorting | checkbox | Show sorting. Shows the sort menu.
+{% endcomment %}
 
 <div class="grid w-full justify-items-start gap-8 p-6 py-8 md:p-8 lg:p-12">
   {%- content_for 'block', type: 'heading', id: 'heading', wrapper_class: 'max-w-prose' -%}

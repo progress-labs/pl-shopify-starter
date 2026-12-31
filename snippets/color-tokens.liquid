@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Theme setup
+  @title: Color tokens
+
+  @description
   Outputs the theme color custom properties for :root, from Theme settings >
   Colors. Each background color gets a matching --color-on-* text color that
   is checked for contrast (see readable-text-color), so the Light, Dark, Muted
@@ -10,7 +14,7 @@
   black or white: every error also has a text message.
 
   Render once in the <head> of each layout.
-{%- enddoc -%}
+{% enddoc %}
 
 {%- capture on_primary -%}
   {%- render 'readable-text-color', background: settings.colors_primary, preferred: settings.colors_contrast -%}
