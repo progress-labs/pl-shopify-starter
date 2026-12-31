@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Products
+  @title: Gift card recipient
+
+  @description
   Renders the fields that send a gift card to someone else, inside a gift
   card's product form. They're line item properties with names Shopify looks
   for, so the names stay in English on every store:
@@ -8,7 +12,7 @@
   box is ticked. A disabled fieldset isn't submitted.
 
   @param {string} section_id - keeps the ids unique on the page
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign id = 'Recipient-' | append: section_id

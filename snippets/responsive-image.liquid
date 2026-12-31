@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Images and video
+  @title: Responsive image
+
+  @description
   Renders a responsive <img> with srcset, intrinsic width and height, and
   loading hints. Renders a placeholder SVG when no image is set.
 
@@ -18,7 +22,7 @@
 
   @example
   {% render 'responsive-image', image: section.settings.image, sizes: '100vw', index: section.index0, class: 'size-full object-cover' %}
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign image_widths = widths | default: '375, 550, 750, 1100, 1500, 1780, 2000, 3000, 3840'

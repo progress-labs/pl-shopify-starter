@@ -64,7 +64,7 @@ Common conversions:
 ## Step 4: Rebuild the Section
 
 1. **Schema first.** Settings grouped under `header` settings, blocks, a preset with good defaults.
-2. **Markup.** Start from the section anatomy in `docs/conventions.md#sections`, including the header comment table, and render images with `responsive-image` (`index: section.index0`). New sections use translation strings (`docs/conventions.md#translations`), even when the source was English-only.
+2. **Markup.** Start from the section anatomy in `docs/conventions.md#sections`, including its documentation, and render images with `responsive-image` (`index: section.index0`). New sections use translation strings (`docs/conventions.md#translations`), even when the source was English-only.
 3. **Style with Tailwind** and the theme's tokens. Don't reference the source CSS.
 4. **Islands only for real state.** Reuse existing islands first; otherwise write a new TypeScript island to `docs/conventions.md#islands`, with typed events (`#events`) for anything other islands need to hear.
 
@@ -76,7 +76,7 @@ Horizon is built almost entirely from theme blocks, so its sections are thin wra
 
 - `{% content_for 'blocks' %}` and `"blocks": [{ "type": "@theme" }]`: we support these. Keep the composable structure and map each Horizon block to an existing block in our `blocks/` (heading, text, button, image, …) or write a new one there.
 - `_`-prefixed private blocks and `{% content_for 'block', type: …, id: … %}` static blocks: same convention here; keep them.
-- `{% doc %}` LiquidDoc comments: replace with our header comment and settings table.
+- `{% doc %}` LiquidDoc comments in sections: replace with our `README` comment and `@field` lines (`docs/conventions.md#documentation`).
 - `{% stylesheet %}` and `{% javascript %}` tags: drop; styles become Tailwind, scripts become islands.
 - Color schemes on sections and blocks: convert as in Step 3.
 - Spacing and layout helper snippets that output CSS variables: hard-code the spacing with Tailwind, or follow `sections/section.liquid` if merchants need control.

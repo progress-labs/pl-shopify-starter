@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Text and buttons
+  @title: Icon
+
+  @description
   Inlines assets/icon-<name>.svg and adds a class and accessibility
   attributes to its <svg> tag. The SVG files carry no class or ARIA
   attributes of their own, so this snippet is the one place that sets them.
@@ -14,7 +18,7 @@
   @example
   {% render 'icon', name: 'search' %}
   {% render 'icon', name: 'spinner', class: 'h-5 w-5 animate-spin text-primary' %}
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign icon_file = 'icon-' | append: name | append: '.svg'

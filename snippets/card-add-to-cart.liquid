@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Products
+  @title: Card add to cart
+
+  @description
   Renders the button under a product card (Theme settings > Product cards).
 
   - One variant, in stock, no required subscription: adds to the cart.
@@ -10,7 +14,7 @@
 
   @param {product} product - the card's product
   @param {string} section_id - keeps the form's id unique on the page
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign variant = product.selected_or_first_available_variant

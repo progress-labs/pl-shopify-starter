@@ -37,19 +37,21 @@ Reuse existing icons (`{% render 'icon', name: … %}`), snippets (`button`, `pr
 
 ### Anatomy
 
-Every section starts with a comment that says what it does and lists its settings, then works out whether its media loads eagerly:
+Every section starts with its [documentation](#documentation), then works out whether its media loads eagerly:
 
 ```liquid
-{%- comment -%}
-  Section: Image banner
-  Full-width image or video with a heading and a button. Uses the video-player island.
+{% comment %}
+  README
+  @category: Banners
+  @title: Image banner
 
-  Section settings:
-  | Setting  | Type         | Required |
-  |----------|--------------|----------|
-  | heading  | text         | No       |
-  | image    | image_picker | No       |
-{%- endcomment -%}
+  Full-width image or video with a heading and a button.
+
+  **For developers:** video uses the `video-player` island.
+
+  @field heading | inline_richtext | Heading. The main line of text.
+  @field image | image_picker | Image. Use a landscape image at least 2000px wide.
+{% endcomment %}
 
 <div id='ImageBanner-{{ section.id }}' class='…'>
   {% render 'responsive-image',
@@ -74,6 +76,44 @@ Every section starts with a comment that says what it does and lists its setting
 ```
 
 Render images with `snippets/responsive-image.liquid` and pass `index: section.index0`, so only the first section on the page (usually above the fold) loads eagerly, is preloaded and gets `fetchpriority="high"`. Never hard-code `loading: 'eager'` or call `image_tag` directly. The snippet also applies the image's focal point (`image.presentation.focal_point`) as `object-position`, so `object-cover` crops keep the subject in frame; don't add a separate mobile image setting for cropping.
+
+### Documentation
+
+Every section and snippet opens with documentation that people read in two places: the code, and documentation tools that show it in the Shopify admin. Those tools skip what they can't parse without saying so, so `scripts/liquid-docs.test.mjs` checks the format and that a section's `@field` lines match its schema. Change a setting and its line together.
+
+**Sections** use a comment whose first word is `README`, as in the example above. (Theme Check only allows `{% doc %}` in snippets and blocks.)
+
+- One `@field name | type | description` line per section setting, in schema order. Start the description with the setting's label, then say what it does, and list a select's options.
+- Settings of the section's own blocks, and settings with a hyphen in the id, go in a Markdown table in the text, with the id in backticks. `@field` can't hold them.
+- Write for the merchant first. Put code details after "**For developers:**".
+
+**Snippets** use LiquidDoc:
+
+```liquid
+{% doc %}
+  @category: Code: Text and buttons
+  @title: Button
+
+  @description
+  Displays a button or link.
+
+  @param {string} content - The label. Nothing renders when it's blank.
+  @param {string} [href] - Where it goes. With it the result is a link.
+
+  @example
+  {% render 'button', content: 'Shop all', href: '/collections/all' %}
+{% enddoc %}
+```
+
+- Every `@param` has a type, a name (in brackets when optional) and a description, all on one line however long.
+- Keep `@description` on its own line after the title. Without it, Prettier runs the text and its lists together.
+
+**Both:**
+
+- Write the tags as `{% comment %}` and `{% doc %}`, without the `-` that trims whitespace. In a snippet rendered inside an attribute, start the code after it with a trimming tag (`{%- liquid`), so no line break gets out.
+- `@category` groups entries in the sidebar. Reuse one: Banners, Collections, Content, Header and footer, Layout, Newsletter, Page templates, Password page, Products or Social proof for what merchants use, and `Code: …` (Cart, Header, Images and video, Products, Search and filters, Search engines, Text and buttons, Theme setup) for the rest.
+- The text is Markdown. Put HTML tags and code in backticks.
+- A section and a snippet with the same file name share one entry with a tab for each, so give them the same title and category.
 
 ### Schema
 

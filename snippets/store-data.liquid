@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Search engines
+  @title: Store data
+
+  @description
   Structured data (JSON-LD) about the store itself: its name, logo, social
   profiles and return policy, plus the site name Google shows in results.
   Rendered once in the layout's <head>, on the home page only, where Google
@@ -7,7 +11,7 @@
   Everything comes from the Shopify admin: Settings > Brand and Settings >
   Policies. The store's email, phone and address are left out on purpose,
   because for a small store they can be the owner's own.
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign store_url = shop.secure_url | append: '/'

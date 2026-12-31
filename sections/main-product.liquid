@@ -1,3 +1,19 @@
+{% comment %}
+  README
+  @category: Page templates
+  @title: Product information
+
+  The product page: the photo gallery beside the title, price, options and Add to
+  cart. The gallery and the details are fixed blocks: select them in the theme
+  editor to change them.
+
+  App blocks added to the section itself run the full width below the product,
+  which suits reviews. Apps that belong beside the Add to cart button go in the
+  Details block.
+
+  @field show_sticky_add_to_cart | checkbox | Show a sticky add to cart bar. A slim bar with the price and the chosen options, shown once shoppers scroll past the Add to cart button.
+{% endcomment %}
+
 <section
   id="MainProduct-{{ section.id }}"
   data-section="{{ section.id }}"

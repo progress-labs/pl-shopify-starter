@@ -1,12 +1,15 @@
-{%- comment -%}
-  Section: Predictive search
-  Suggestions for the header search box. Never placed on a page: the
-  predictive-search island fetches it from routes.predictive_search_url with
-  section_id=predictive-search and shows it in the header's listbox. Each
-  [role="option"] holds one link; the island gives options their ids.
+{% comment %}
+  README
+  @category: Code: Search and filters
+  @title: Search suggestions
 
-  Section settings: none.
-{%- endcomment -%}
+  Suggestions for the header search box. Never placed on a page: the
+  `predictive-search` island fetches it from `routes.predictive_search_url` with
+  `section_id=predictive-search` and shows it in the header's listbox. Each
+  `[role="option"]` holds one link; the island gives options their ids.
+
+  It has no settings.
+{% endcomment %}
 
 {%- liquid
   assign terms = predictive_search.terms | escape

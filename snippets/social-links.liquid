@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Text and buttons
+  @title: Social links
+
+  @description
   Lists the store's social accounts as icon links. The links come from
   Settings > Brand > Social links in the Shopify admin, so merchants enter
   them once for the whole store. Renders nothing when none are set.
@@ -7,7 +11,7 @@
 
   @example
   {% render 'social-links', class: 'flex gap-4' %}
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign social_platforms = 'instagram,facebook,tiktok,youtube,pinterest,twitter,snapchat,tumblr,vimeo' | split: ','

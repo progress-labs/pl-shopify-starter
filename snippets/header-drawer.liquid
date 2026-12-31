@@ -1,12 +1,16 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Header
+  @title: Mobile menu
+
+  @description
   Displays a header drawer menu for mobile. The trigger opens a native modal
   <dialog> through Invoker Commands, so it works before the header-drawer
   island hydrates; the island adds backdrop click-to-close and closes the
   drawer on navigation and when the viewport grows to desktop.
 
-  @param {string} shopify_attributes
-  @param {linklist} linklist
-{%- enddoc -%}
+  @param {string} shopify_attributes - Pass block.shopify_attributes so the theme editor can select it.
+  @param {linklist} linklist - The menu to show. Child links open in place.
+{% enddoc %}
 
 <header-drawer client:media="(max-width: 1023px)" {{ shopify_attributes }}>
   <button

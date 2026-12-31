@@ -1,23 +1,23 @@
-{%- comment -%}
+{% comment %}
   README
-  Email Signup — Klaviyo newsletter subscription section.
+  @category: Newsletter
+  @title: Email signup
 
-  Centered heading and description with an email input and submit button.
-  Uses the <newsletter-form> island for Klaviyo integration. The button can
-  be displayed inline beside the input or stacked beneath it. On mobile the
-  layout always stacks vertically.
+  Centered heading and description with an email field and a button, connected to
+  Klaviyo. The button sits beside the field or beneath it; on phones it always
+  stacks.
 
-  Section settings:
-  | Setting          | Type     | Required |
-  |------------------|----------|----------|
-  | heading          | inline_richtext | No |
-  | description      | textarea | No       |
-  | placeholder      | text     | No       |
-  | button_label     | text     | No       |
-  | button_tone      | select   | No       |
-  | button_layout    | select   | No       |
-  | color_tone       | select   | No       |
-{%- endcomment -%}
+  Set the public key and list in Theme settings > Klaviyo first. **For developers:**
+  the form uses the `newsletter-form` island.
+
+  @field heading | inline_richtext | Heading. The main line of text.
+  @field description | textarea | Description. A short paragraph under the heading.
+  @field placeholder | text | Input placeholder. Hint shown in the empty email field.
+  @field button_label | text | Button label. Text on the button.
+  @field button_tone | select | Button color. Options: Light, Dark or Accent.
+  @field button_layout | select | Button layout. Inline places the button next to the input on desktop. Options: Stacked or Inline.
+  @field color_tone | select | Background color. Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+{% endcomment %}
 
 <div
   id="EmailSignup-{{ section.id }}"

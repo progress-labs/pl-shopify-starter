@@ -1,11 +1,15 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Search engines
+  @title: Breadcrumb data
+
+  @description
   Breadcrumb structured data (JSON-LD), which tells search engines where the
   page sits in the store. Rendered once in the layout's <head>. Google needs at
   least two levels, so pages with no parent (home, cart, search…) output nothing.
 
   A product's collection is only known when its URL includes one. The product
   URL itself is always the canonical one.
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign parent_title = null

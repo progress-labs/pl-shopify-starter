@@ -1,3 +1,15 @@
+{% comment %}
+  README
+  @category: Page templates
+  @title: Blog post
+
+  One blog post: title, date, image and text. The parts are fixed
+  blocks: select them in the theme editor to change them. Add app blocks for
+  comments, related posts or share buttons under the text.
+
+  It has no settings of its own.
+{% endcomment %}
+
 <div class="grid w-full gap-4 p-6 py-8 md:justify-items-center md:p-8 md:text-center lg:p-12">
   {%- content_for 'block', type: 'heading', id: 'heading', wrapper_class: 'max-w-prose-narrow inline-block' -%}
   {%- content_for 'block', type: 'details', id: 'details' -%}

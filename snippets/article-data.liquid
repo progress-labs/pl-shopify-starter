@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Search engines
+  @title: Blog post data
+
+  @description
   Blog post structured data (JSON-LD), which helps Google show the right title,
   image, author and date. Rendered once on an article page.
 
@@ -6,7 +10,7 @@
 
   @example
   {% render 'article-data', article: article %}
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign article_url = request.origin | append: article.url

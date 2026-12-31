@@ -1,5 +1,8 @@
-{%- comment -%}
-  Section: Cart suggestions
+{% comment %}
+  README
+  @category: Code: Cart
+  @title: Cart suggestions
+
   Products to add from the cart drawer. Not placed by merchants: the
   cart-suggestions island fetches it on its own, because a cart update already
   asks Shopify for up to four of the five sections one request allows.
@@ -9,13 +12,14 @@
   already in the cart, sold out or already picked are skipped. With nothing to
   show, it renders nothing.
 
-  Theme settings (Cart):
-  | Setting                     | Type       | Required |
-  |-----------------------------|------------|----------|
-  | show_cart_suggestions       | checkbox   | No       |
-  | cart_suggestions_collection | collection | No       |
-  | cart_suggestions_limit      | range      | No       |
-{%- endcomment -%}
+  It has no section settings. Theme settings > Cart controls it:
+
+  | Theme setting | What it does |
+  | --- | --- |
+  | `show_cart_suggestions` | Turns suggestions on |
+  | `cart_suggestions_collection` | The fallback collection |
+  | `cart_suggestions_limit` | The most products to show |
+{% endcomment %}
 
 {%- liquid
   assign shown = 0

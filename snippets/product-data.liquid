@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Search engines
+  @title: Product data
+
+  @description
   Product structured data (JSON-LD) for Google's product results and merchant
   listings. Rendered once on a product page. A product with several variants is
   a ProductGroup holding one Product per variant, each with its own price,
@@ -12,7 +16,7 @@
 
   @example
   {% render 'product-data', product: product %}
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign product_url = request.origin | append: product.url | split: '?' | first

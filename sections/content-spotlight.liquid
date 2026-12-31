@@ -1,35 +1,30 @@
-{%- comment -%}
+{% comment %}
   README
-  Content Spotlight — Full-width media with eyebrow, heading, description, and CTA.
+  @category: Content
+  @title: Content spotlight
 
-  Displays a large media area (image or video) alongside text content with an
-  eyebrow, divider, heading, description, and a CTA button. Text can be
-  positioned above or below the media. The media can optionally be full-bleed
-  (edge-to-edge) while text always respects the container margin. Uses the
-  <video-player> island for video controls. On desktop the heading and button
-  sit side by side on a 12-column grid (9/3 split); on mobile they stack.
+  Large image or video with an eyebrow, divider, heading, description and a
+  button. The text goes above or below the media. The media can run edge to edge;
+  the text always respects the page margin. On desktop the heading and button sit
+  side by side; on phones they stack.
 
-  Note: Image and text blocks use {% capture %} with a Liquid conditional to
-  control DOM order. CSS order classes did not reliably apply in the Shopify
-  theme editor preview, so we render the blocks in the correct sequence
-  server-side instead.
+  **For developers:** video uses the `video-player` island. The media and text are
+  captured and output in the right order in Liquid, because CSS order classes did
+  not reliably apply in the theme editor preview.
 
-  Section settings:
-  | Setting           | Type         | Required |
-  |-------------------|--------------|----------|
-  | image             | image_picker | No       |
-  | video             | video        | No       |
-  | video_playback    | select       | No       |
-  | full_bleed_image  | checkbox     | No       |
-  | eyebrow           | text         | No       |
-  | heading           | inline_richtext | No    |
-  | description       | textarea     | No       |
-  | button_label      | text         | No       |
-  | button_link       | url          | No       |
-  | button_tone       | select       | No       |
-  | text_position     | select       | No       |
-  | color_tone        | select       | No       |
-{%- endcomment -%}
+  @field image | image_picker | Image. Use a landscape image at least 2000px wide. Also used as the video poster frame when a video is set. Set a focal point on the image to choose what stays in frame on phones.
+  @field video | video | Video. When set, the video replaces the image, which shows until the video plays. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast.
+  @field video_playback | select | Playback. Play automatically suits short, silent clips: it plays muted on a loop, with a pause button, and stays paused for visitors who turn on reduced motion. Play on click shows the picture first and doesn't download the video until someone presses play. It then plays once, with sound. Options: Play automatically or Play on click.
+  @field full_bleed_image | checkbox | Full-bleed media. Extend the media edge-to-edge. Text content always respects the container margin.
+  @field eyebrow | text | Eyebrow. Small text above the heading.
+  @field heading | inline_richtext | Heading. The main line of text.
+  @field description | textarea | Description. A short paragraph with the heading.
+  @field button_label | text | Button label. Leave blank to hide the button.
+  @field button_link | url | Button link. Where the button goes.
+  @field button_tone | select | Button color. Options: Light, Dark or Accent.
+  @field text_position | select | Text position. Where the text goes, compared with the image or video. Options: Below image or Above image.
+  @field color_tone | select | Background color. Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+{% endcomment %}
 
 <div
   id="ContentSpotlight-{{ section.id }}"

@@ -1,3 +1,16 @@
+{% comment %}
+  README
+  @category: Products
+  @title: Featured collection
+
+  A heading and a row of product cards from one collection, which shoppers scroll
+  sideways. The heading and the card design are fixed blocks inside the section:
+  select them in the theme editor to change them. Extra blocks go under the row.
+
+  @field collection | collection | Collection. The products come from here, in the collection's own order.
+  @field products_to_show | range | Maximum products to show. Products past this number are left out.
+{% endcomment %}
+
 <div class="grid w-full gap-4 py-6 md:gap-8 md:py-8 lg:py-12">
   <div class="px-6 md:px-8 lg:px-12">
     {%- content_for 'block', type: 'heading', id: 'heading' -%}
