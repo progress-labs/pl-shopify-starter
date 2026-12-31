@@ -1,3 +1,18 @@
+{% comment %}
+  README
+  @category: Collections
+  @title: Collection list
+
+  A heading and a grid of collection cards. Phones show one card per row.
+
+  The heading and the card design are fixed blocks inside the section: select them
+  in the theme editor to change them.
+
+  @field collection_list | collection_list | Collections. The collections to show, in order.
+  @field columns_desktop | range | Number of columns on desktop. Cards per row on wider screens.
+  @field collections_to_show | range | Maximum collections to show. Collections past this number are left out.
+{% endcomment %}
+
 <div class="grid w-full gap-4 border-none p-6 md:gap-8 md:p-8 lg:p-12">
   {%- content_for 'block', type: 'heading', id: 'heading' -%}
 

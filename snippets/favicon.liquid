@@ -1,7 +1,11 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Theme setup
+  @title: Favicon
+
+  @description
   Outputs the favicon link. Uses the Favicon theme setting when set, and
   otherwise the square logo from Settings > Brand in the Shopify admin.
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign favicon_image = settings.favicon

@@ -82,6 +82,15 @@ describe('scaffold', () => {
       "render 'color-tone', tone: section.settings.color_tone"
     )
 
+    // The documentation lists every setting (see liquid-docs.test.mjs).
+    expect(liquid).toMatch(/^{% comment %}\s*README\s+@category: Content\n/)
+    expect(
+      [...liquid.matchAll(/@field (\w+) \| (\w+) \| /g)].map((m) => [
+        m[1],
+        m[2]
+      ])
+    ).toEqual(schema.settings.filter((s) => s.id).map((s) => [s.id, s.type]))
+
     const locale = JSON.parse(read('locales/en.default.schema.json'))
     const keys = JSON.stringify(schema).match(/t:[\w.]+/g)
     for (const key of keys) {

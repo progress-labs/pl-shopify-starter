@@ -1,3 +1,18 @@
+{% comment %}
+  README
+  @category: Products
+  @title: Product recommendations
+
+  A heading and a row of related products on product pages, which shoppers scroll
+  sideways. Shopify picks the products; choose your own in the Search & Discovery
+  app. With nothing to recommend, nothing shows.
+
+  **For developers:** the `product-recommendations` island loads them as the
+  section nears the screen.
+
+  @field products_to_show | range | Maximum products to show. The most recommendations to ask Shopify for.
+{% endcomment %}
+
 <div class="no-js:hidden w-full border-none py-6 md:py-8 lg:py-12">
   <product-recommendations
     class="grid gap-4 md:gap-8"

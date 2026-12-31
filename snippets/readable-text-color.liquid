@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Theme setup
+  @title: Readable text color
+
+  @description
   Outputs a text color that is readable on a background: the preferred color
   when it reaches WCAG AA (4.5:1) on the background, otherwise black or white,
   whichever contrasts more. Used by color-tokens to build the --color-on-*
@@ -9,7 +13,7 @@
 
   @example
   {% render 'readable-text-color', background: settings.colors_accent, preferred: settings.colors_contrast %}
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign preferred_ratio = background | color_contrast: preferred

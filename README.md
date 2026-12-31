@@ -82,7 +82,7 @@ To let the store hide single products or collections from Google, add the switch
 npm run new:section <name> [--island] [--block]
 ```
 
-Scaffolds `sections/<name>.liquid` following [docs/conventions.md](docs/conventions.md): header comment, media through the `responsive-image` snippet (eager only for the first section on the page), grouped schema with a preset, and editor labels as translation keys in `locales/en.default.schema.json`.
+Scaffolds `sections/<name>.liquid` following [docs/conventions.md](docs/conventions.md): documentation, media through the `responsive-image` snippet (eager only for the first section on the page), grouped schema with a preset, and editor labels as translation keys in `locales/en.default.schema.json`.
 
 - `--island` also writes `frontend/islands/<name>.ts` (a TypeScript island stub using `must()` with listener cleanup) and its Vitest test, `<name>.test.ts`. New islands ship with a test. The name needs a hyphen, since it is the custom element tag.
 - `--block` also writes a theme block, `blocks/<name>-item.liquid`, which the section renders with `content_for 'blocks'`.

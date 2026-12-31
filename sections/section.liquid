@@ -1,3 +1,24 @@
+{% comment %}
+  README
+  @category: Layout
+  @title: Section
+
+  An empty section to fill with any blocks: headings, text, images, buttons and
+  apps. It comes with three presets: **Section** (empty), **Rich text** and **Call
+  to action**.
+
+  Two more settings control the space above and below the content, in pixels:
+
+  | Setting | What it does |
+  | --- | --- |
+  | `padding-block-start` | Space at the top |
+  | `padding-block-end` | Space at the bottom |
+
+  @field gap | range | Gap. Space between blocks, in pixels.
+  @field section_width | select | Width. Page keeps the side margins. Full removes them. Options: Page or Full.
+  @field color_tone | select | Background color. Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+{% endcomment %}
+
 <div
   class="{% render 'color-tone', tone: section.settings.color_tone %} grid w-full justify-items-start gap-(--gap) px-6 pt-(--padding-block-start) pb-(--padding-block-end) data-[width=full-width]:px-0 md:px-8 lg:px-12"
   data-width="{{ section.settings.section_width }}"

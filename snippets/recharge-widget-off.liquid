@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Products
+  @title: Recharge widget off
+
+  @description
   Stops Recharge from adding its own subscription widget to this page. Render
   it in every section or block that shows its own subscription options.
 
@@ -11,7 +15,7 @@
 
   Everywhere else the widget still appears and works with product-form, in the
   theme's style (".rc-container" in frontend/styles/components.css).
-{%- enddoc -%}
+{% enddoc %}
 
 <script>
   window.DISABLE_RECHARGE = true

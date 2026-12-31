@@ -1,3 +1,21 @@
+{% comment %}
+  README
+  @category: Banners
+  @title: 50/50 content
+
+  An image or video on one half and content on the other. The content is made of
+  blocks (heading, text, button and so on) that you add and reorder in the theme
+  editor. On phones the media sits above the content.
+
+  @field image | image_picker | Image. Use an image at least 1500px wide. Also used as the video poster frame when a video is set. Set a focal point on the image to choose what stays in frame on phones.
+  @field video | video | Video. When set, the video replaces the image, which shows until the video plays. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast.
+  @field video_playback | select | Playback. Play automatically suits short, silent clips: it plays muted on a loop, with a pause button, and stays paused for visitors who turn on reduced motion. Play on click shows the picture first and doesn't download the video until someone presses play. It then plays once, with sound. Options: Play automatically or Play on click.
+  @field video_controls | checkbox | Show full video controls. A pause button always shows, so visitors can stop the motion. This adds the mute button and a control bar.
+  @field image_position | select | Image position. Which side the media is on, on desktop. Options: Left or Right.
+  @field color_tone | select | Background color. Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+  @field section_height | select | Desktop height. The least height on desktop. Auto fits the content. Options: Auto, Medium or Large.
+{% endcomment %}
+
 {%- liquid
   assign height_class = ''
   case section.settings.section_height

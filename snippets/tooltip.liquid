@@ -1,4 +1,8 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Text and buttons
+  @title: Tooltip
+
+  @description
   Renders an info button that shows a short note (a "toggletip"). The note is
   a native popover, opened by the button through `popovertarget` and placed
   beside it with CSS anchor positioning (`.anchored-popover` in
@@ -17,7 +21,7 @@
 
   @example
   {% render 'tooltip', id: 'PlanInfo-123', text: plan.description %}
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign button_label = label

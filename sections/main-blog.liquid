@@ -1,3 +1,14 @@
+{% comment %}
+  README
+  @category: Page templates
+  @title: Blog
+
+  A blog's posts as a two-column grid of cards, 12 to a page. The heading and the
+  card design are fixed blocks: select them in the theme editor to change them.
+
+  It has no settings of its own.
+{% endcomment %}
+
 {%- paginate blog.articles by 12 -%}
   <div class="grid w-full justify-items-start gap-0 p-6 py-8 md:p-8 lg:p-12">
     {%- content_for 'block', type: 'heading', id: 'heading', wrapper_class: 'max-w-prose-narrow inline-block' -%}

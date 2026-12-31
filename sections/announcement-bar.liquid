@@ -1,16 +1,16 @@
-{%- comment -%}
-  Section: Announcement bar
-  One line of text above the header, such as a shipping offer or a sale.
-  Lives in the header group, so editors can turn it on, reorder it, or add
-  more than one from the theme editor.
+{% comment %}
+  README
+  @category: Header and footer
+  @title: Announcement bar
 
-  Section settings:
-  | Setting    | Type            | Required |
-  |------------|-----------------|----------|
-  | text       | inline_richtext | No       |
-  | link       | url             | No       |
-  | color_tone | select          | No       |
-{%- endcomment -%}
+  One line of text above the header, such as a shipping offer or a sale. It
+  lives in the header group, so you can turn it on, reorder it, or add more than
+  one from the theme editor. With no text, nothing shows.
+
+  @field text | inline_richtext | Text. Keep it short so it fits on one line on phones.
+  @field link | url | Link. Makes the whole line a link. Leave blank for plain text.
+  @field color_tone | select | Color. Colors come from Theme settings > Colors. Text color is picked automatically so it stays readable. Options: Light, Dark, Muted or Accent.
+{% endcomment %}
 
 {%- if section.settings.text != blank -%}
   <div

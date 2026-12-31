@@ -1,13 +1,17 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Header
+  @title: Desktop menu
+
+  @description
   Displays the desktop header menu. A top-level link with child links opens a
   dropdown: a native popover, opened by its button through `popovertarget`
   and placed under it with CSS anchor positioning (`.anchored-popover` in
   frontend/styles/components.css). No JavaScript: the browser handles opening,
   Escape, clicking outside, focus order and the button's expanded state.
 
-  @param {string} shopify_attributes
-  @param {linklist} linklist
-{%- enddoc -%}
+  @param {string} shopify_attributes - Pass block.shopify_attributes so the theme editor can select it.
+  @param {linklist} linklist - The menu to show, up to two levels.
+{% enddoc %}
 
 <nav class="hidden lg:flex" aria-label="{{ 'sections.header.menu' | t }}" {{ shopify_attributes }}>
   <ul class="flex items-center gap-8" role="list">

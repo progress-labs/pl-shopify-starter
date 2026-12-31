@@ -1,36 +1,35 @@
-{%- comment -%}
+{% comment %}
   README
-  Reviews Simple — Two-column social proof section with media and stacked reviews.
+  @category: Social proof
+  @title: Reviews simple
 
-  Left column displays heading, description, media (image or video), and a
-  primary CTA button. The entire left column is sticky on desktop. Right column
-  shows stacked review cards with star ratings. Includes a secondary outline
-  button for linking to more reviews. On mobile everything stacks vertically
-  with both buttons displayed full-width at the bottom.
+  Two columns: a heading, description, image or video and a button on the left,
+  and review cards on the right. The left column stays in view on desktop while the
+  reviews scroll. On phones everything stacks, with both buttons at the bottom.
 
-  Section settings:
-  | Setting                    | Type         | Required |
-  |----------------------------|--------------|----------|
-  | heading                    | inline_richtext | No    |
-  | description                | textarea     | No       |
-  | image                      | image_picker | No       |
-  | video                      | video        | No       |
-  | video_playback             | select       | No       |
-  | primary_button_label       | text         | No       |
-  | primary_button_link        | url          | No       |
-  | primary_button_tone        | select       | No       |
-  | secondary_button_label     | text         | No       |
-  | secondary_button_link      | url          | No       |
-  | color_tone                 | select       | No       |
+  You write the reviews here. They don't come from a reviews app.
 
-  Block settings (review):
-  | Setting     | Type     | Required |
-  |-------------|----------|----------|
-  | rating      | range    | No       |
-  | title       | text     | No       |
-  | body        | textarea | No       |
-  | attribution | text     | No       |
-{%- endcomment -%}
+  Each **Review** block has these settings:
+
+  | Setting | What it does |
+  | --- | --- |
+  | `rating` | Number of stars |
+  | `title` | The review's headline |
+  | `body` | The review itself |
+  | `attribution` | Who wrote it |
+
+  @field heading | inline_richtext | Heading. The main line of text.
+  @field description | textarea | Description. A short paragraph under the heading.
+  @field image | image_picker | Image. Use an image at least 1200px wide. Also used as the video poster frame when a video is set. Set a focal point on the image to choose what stays in frame on phones.
+  @field video | video | Video. When set, the video replaces the image, which shows until the video plays. Keep it short (under 30 seconds) and small (under 10 MB) so the page stays fast.
+  @field video_playback | select | Playback. Play automatically suits short, silent clips: it plays muted on a loop, with a pause button, and stays paused for visitors who turn on reduced motion. Play on click shows the picture first and doesn't download the video until someone presses play. It then plays once, with sound. Options: Play automatically or Play on click.
+  @field primary_button_label | text | Label. Text of the filled button. Leave blank to hide it.
+  @field primary_button_link | url | Link. Where the filled button goes.
+  @field primary_button_tone | select | Button color. Color of the filled button. Options: Light, Dark or Accent.
+  @field secondary_button_label | text | Label. Text of the outlined button, such as a link to more reviews. Leave blank to hide it.
+  @field secondary_button_link | url | Link. Where the outlined button goes.
+  @field color_tone | select | Background color. Uses the colors in Theme settings > Colors. Text color is set automatically so it stays readable. Options: Page background, Light, Dark, Muted or Accent.
+{% endcomment %}
 
 <div
   id="ReviewsSimple-{{ section.id }}"

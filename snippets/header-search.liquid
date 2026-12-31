@@ -1,11 +1,15 @@
-{%- doc -%}
+{% doc %}
+  @category: Code: Search and filters
+  @title: Header search
+
+  @description
   The header's search form, with search suggestions as you type (the
   predictive-search island and sections/predictive-search.liquid). The form
   still submits to the search page before the island hydrates, or if
   suggestions fail to load.
 
   @param {string} variant - 'mobile' (icon button first, shown below lg) or 'desktop' (input first, shown from lg)
-{%- enddoc -%}
+{% enddoc %}
 
 {%- liquid
   assign input_class = '-mb-px hidden appearance-none border-x-0 border-t-0 border-b border-transparent bg-transparent px-0 py-1 text-left transition placeholder:text-inherit placeholder:opacity-70 focus:border-current focus:ring-transparent md:inline-block lg:text-right'

@@ -1,3 +1,15 @@
-{% # Section Rendering API shim — fetched by frontend/islands/cart-items.ts to re-render the subtotal after cart updates. Not merchant-facing; do not delete. Markup must match the subtotal row in snippets/cart-summary.liquid. %}
+{% comment %}
+  README
+  @category: Code: Cart
+  @title: Cart subtotal
+
+  Lets the cart page's subtotal refresh. The `cart-items` island fetches this
+  section through Shopify's Section Rendering API after each cart update.
+
+  Not placed on a page and has no settings. Don't delete it: the subtotal would
+  stop updating. The markup must match the subtotal row in
+  `snippets/cart-summary.liquid`.
+{% endcomment %}
+
 <h2 class="text-copy">{{ 'sections.cart.subtotal' | t }}</h2>
 <p class="text-copy">{{ cart.total_price | money_with_currency }}</p>
